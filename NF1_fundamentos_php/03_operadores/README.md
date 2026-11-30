@@ -178,3 +178,11 @@ var_dump(!$pagada);                 // false (lo contrario de true)
 ## ✏️ Ejercicios 03-B
 
 1. **`comparaciones.php`**: predice en la libreta el resultado de varias comparaciones entre `$edad = 17` y `$edadTexto = "17"`, y después compruébalo con `var_dump`.
+   Conclusiones:
+   - `>=` se lee "mayor **o igual**": 17 >= 17 es true. No olvidar la parte "o igual".
+   - La **última** instrucción antes de `?>` puede ir sin `;` porque `?>` cierra la instrucción. Aun así, **ponlo siempre**: si después añades otra línea, saltará un Parse error.
+2. **`acceso.php`**: reglas de acceso y descuentos de un gimnasio con `&&`, `||` y `!`.
+   Conclusiones:
+   - El resultado de una comparación se puede **guardar en una variable**: `$puedeEntrar = $cuotaPagada && !$sancionado;`
+   - "**Más de** 60" es `> 60`; "60 **o más**" es `>= 60`. Prueba siempre el valor del límite (60).
+   - Los paréntesis agrupan como en matemáticas: `($edad >= 15 && $edad <= 20) || $edad > 60`.

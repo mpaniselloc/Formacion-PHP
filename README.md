@@ -1,6 +1,8 @@
-# Repaso Desarrollo Servidor
+# Formación PHP
 
-Repaso para el examen del módulo **Desarrollo web en entorno servidor** (DAW, PHP + XAMPP).
+Formación y repaso del módulo **Desarrollo web en entorno servidor** (DAW, PHP + XAMPP).
+
+Para probar los ejercicios en local: `http://localhost/formacion-php/...`
 
 | Carpeta | Contenido |
 |---|---|
