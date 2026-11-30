@@ -1,0 +1,4 @@
+# Archivos que NUNCA se suben
+config.ini
+.env
+.vscode/
