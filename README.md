@@ -12,3 +12,12 @@ Para probar los ejercicios en local: `http://localhost/formacion-php/...`
 | `NF4_servicios_web` | JSON, servicios REST y SOAP |
 
 Cada NF termina con un proyecto final que junta todo lo aprendido.
+
+## 📄 Apuntes en PDF
+
+Cada NF tiene un PDF con todos sus README juntos (por ejemplo `NF1_fundamentos_php/NF1_fundamentos_php_apuntes.pdf`).
+Para regenerarlo (necesita Node y Edge o Chrome):
+
+```
+node herramientas/generar-pdf.js NF1_fundamentos_php
+```

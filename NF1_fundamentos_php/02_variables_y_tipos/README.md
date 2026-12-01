@@ -81,5 +81,32 @@ echo 'Hoy toca $actividad';   // Hoy toca $actividad   ← simples: texto TAL CU
 
 ## ✏️ Ejercicios
 
-1. **`ficha.php`**: ficha de un socio con 5 variables, una de cada tipo (nombre, edad, cuota, cuota pagada, segundo teléfono). `var_dump` de cada una y un `echo` con comillas dobles: "El socio X tiene Y años". ¿Qué cambia si la edad va entre comillas?
-2. **`comillas.php`**: `$actividad = "Spinning"` mostrada con comillas dobles y con simples. Después cámbiala a "Yoga" y vuelve a mostrarla. ¿Dónde está ahora "Spinning"?
+Todos en esta carpeta (`02_variables_y_tipos/`).
+
+### Ejercicio 1 · `ficha.php`
+
+Ficha de un socio del gimnasio.
+
+1. Esqueleto HTML y, dentro del `<body>`, un bloque PHP.
+2. Crea **5 variables**, una de cada tipo:
+   - el nombre del socio (string)
+   - su edad (int)
+   - la cuota mensual, con decimales (float)
+   - si tiene la cuota pagada (bool)
+   - su segundo teléfono, que no tiene (null)
+3. Haz un `var_dump()` de **cada una**.
+4. Un `echo` con comillas **dobles** que muestre: *"El socio X tiene Y años"*.
+
+**Pregunta:** en el `var_dump` de la edad, ¿qué saldría si la escribieras entre comillas? Pruébalo.
+
+> **Conclusión:** `$edad = 35` → `int(35)`; `$edad = "35"` → `string(2) "35"`. `19.90` se muestra `float(19.9)`. Los `var_dump` salen seguidos porque el navegador ignora los saltos de línea del código.
+
+### Ejercicio 2 · `comillas.php`
+
+1. Crea `$actividad` con el texto `"Spinning"`.
+2. Muestra *"Hoy toca $actividad"* **dos veces**, una con comillas **dobles** y otra con **simples**, cada una en su `<p>`.
+3. **Cambia el valor** de `$actividad` a `"Yoga"` (sin crear otra variable) y vuelve a mostrar la frase con comillas dobles.
+
+**Preguntas:** ¿qué diferencia hay entre las dos primeras frases? En la tercera, ¿qué ha pasado con "Spinning"? ¿Dónde está ahora?
+
+> **Conclusión:** dobles → `Hoy toca Spinning`; simples → `Hoy toca $actividad`. "Spinning" se ha perdido: una variable guarda un solo valor.

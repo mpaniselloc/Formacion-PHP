@@ -98,6 +98,38 @@ Parse error: syntax error, unexpected token "echo", expecting "," or ";" ... on 
 
 ## ✏️ Ejercicios
 
-1. **`hola.php`**: página HTML con un bloque PHP que, con `echo`, muestre un `<h1>` con tu nombre. Mira con Ctrl+U si aparece `echo` o `<?php`.
-2. **`comentarios.php`**: un comentario HTML (`secreto visible`) y uno PHP (`secreto del servidor`). ¿Cuál aparece con Ctrl+U?
-3. **`error.php`**: dos `echo`, al primero quítale el `;`. ¿Qué error sale y en qué línea?
+Todos en esta carpeta (`01_que_es_php/`). Se abren con `http://localhost/<carpeta-del-proyecto>/NF1_fundamentos_php/01_que_es_php/<archivo>.php`.
+
+### Ejercicio 1 · `hola.php`
+
+1. Crea el archivo `hola.php` (extensión **`.php`**, no `.html`).
+2. Escribe el esqueleto HTML: `<!DOCTYPE html>`, `<html>`, `<head>` con un `<title>` y `<body>`.
+3. Dentro del `<body>`, abre un bloque PHP con `<?php` y ciérralo con `?>`.
+4. Dentro del bloque, usa **`echo`** para escribir un `<h1>` con tu nombre.
+5. Ábrelo en el navegador y pulsa **Ctrl+U** (ver código fuente).
+
+**Preguntas:** ¿aparece la palabra `echo`? ¿Aparece `<?php`? ¿Qué aparece en su lugar? ¿Por qué?
+
+> **Conclusión:** en el código fuente no hay ni rastro de PHP, ni siquiera los comentarios largos `/* */`. El servidor solo envía el HTML resultante.
+
+### Ejercicio 2 · `comentarios.php`
+
+1. Esqueleto HTML.
+2. Dentro del `<body>`, un **comentario HTML** con el texto `secreto visible` (fuera del bloque PHP).
+3. Debajo, un bloque PHP con un **comentario PHP** que diga `secreto del servidor`.
+4. En ese bloque, un `echo` con un `<p>` que diga *"Busca los secretos con Ctrl+U"*.
+
+**Preguntas:** en la página, ¿se ve algún secreto? Con Ctrl+U, ¿cuál aparece y cuál no? Si quisieras dejar una nota del tipo *"aquí se comprueba la contraseña"*, ¿qué comentario usarías y por qué?
+
+> **Conclusión:** solo llega el comentario HTML. Las notas internas van en comentario PHP, porque no salen del servidor y no dan pistas a un atacante.
+
+### Ejercicio 3 · `error.php`
+
+1. Esqueleto HTML.
+2. Un bloque PHP con **dos** `echo`, cada uno con un `<p>` distinto.
+3. **Quítale a propósito el `;` al primer `echo`.**
+4. Ábrelo en el navegador.
+
+**Preguntas:** ¿qué tipo de error sale? ¿En qué línea dice que está? ¿Coincide con la línea donde falta el `;`? Si no, ¿por qué?
+
+> **Conclusión:** sale un *Parse error* en la línea **siguiente**, porque PHP no se da cuenta hasta que choca con el segundo `echo`. Con un Parse error no se ejecuta nada del archivo.

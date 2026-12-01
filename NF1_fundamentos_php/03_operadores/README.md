@@ -88,10 +88,34 @@ PHP intenta **sumar** un texto con un número, y no puede.
 
 ## ✏️ Ejercicios 03-A
 
-1. **`factura.php`**: `$socio`, `$precioBatido = 3.50`, `$cantidad = 4`. Calcula `$total` y muéstralo **con concatenación**: "Marc ha comprado 4 batidos. Total: 14€". Réstale un descuento de 2€ con `-=` y muestra el nuevo total. Bonus: muestra `$cantidad % 2`.
-   Pregunta: ¿qué sale con `echo "Total: " + $total;`?
-2. **`atajos.php`**: contador de asistencias con `++` y lista de actividades construida con `.=`.
-   Conclusión: `.=` pega el texto **justo al final**, sin añadir nada. Sin el `", "` saldría `SpinningYogaPilates`. Los separadores los pones tú.
+Todos en esta carpeta (`03_operadores/`).
+
+### Ejercicio 1 · `factura.php`
+
+Un socio compra en la tienda del gimnasio.
+
+1. Crea estas variables: `$socio` con su nombre, `$precioBatido = 3.50` y `$cantidad = 4`.
+2. Calcula `$total` multiplicando precio por cantidad.
+3. Muestra con **concatenación (el punto)**, no con comillas dobles: *"Marc ha comprado 4 batidos. Total: 14€"*.
+4. El socio tiene un **descuento de 2€**: réstaselo a `$total` con el **atajo** `-=` y muestra el nuevo total en otro `<p>`.
+5. Bonus: muestra si la cantidad es par o impar usando `%`.
+
+**Pregunta:** ¿qué saldría con `echo "Total: " + $total;`? Pruébalo.
+
+> **Conclusión:** `Fatal error: Uncaught TypeError: Unsupported operand types: string + float`. El `+` intenta sumar, no une textos.
+
+### Ejercicio 2 · `atajos.php`
+
+1. Crea `$asistencias = 0;`
+2. El socio va al gimnasio **3 veces**: suma 1 con **`++`**, tres veces (tres líneas).
+3. Muestra: *"Asistencias este mes: 3"*.
+4. Crea `$actividades = "Spinning";`
+5. Con **`.=`**, añádele `", Yoga"` y después `", Pilates"` (dos líneas).
+6. Muestra: *"Actividades: Spinning, Yoga, Pilates"*.
+
+**Pregunta:** en el paso 5, ¿por qué el texto añadido empieza por `", "`? ¿Qué saldría sin él?
+
+> **Conclusión:** `.=` pega el texto **justo al final**, sin añadir nada. Sin el `", "` saldría `SpinningYogaPilates`. Los separadores los pones tú.
 
 ---
 
@@ -177,12 +201,49 @@ var_dump(!$pagada);                 // false (lo contrario de true)
 
 ## ✏️ Ejercicios 03-B
 
-1. **`comparaciones.php`**: predice en la libreta el resultado de varias comparaciones entre `$edad = 17` y `$edadTexto = "17"`, y después compruébalo con `var_dump`.
-   Conclusiones:
-   - `>=` se lee "mayor **o igual**": 17 >= 17 es true. No olvidar la parte "o igual".
-   - La **última** instrucción antes de `?>` puede ir sin `;` porque `?>` cierra la instrucción. Aun así, **ponlo siempre**: si después añades otra línea, saltará un Parse error.
-2. **`acceso.php`**: reglas de acceso y descuentos de un gimnasio con `&&`, `||` y `!`.
-   Conclusiones:
-   - El resultado de una comparación se puede **guardar en una variable**: `$puedeEntrar = $cuotaPagada && !$sancionado;`
-   - "**Más de** 60" es `> 60`; "60 **o más**" es `>= 60`. Prueba siempre el valor del límite (60).
-   - Los paréntesis agrupan como en matemáticas: `($edad >= 15 && $edad <= 20) || $edad > 60`.
+### Ejercicio 1 · `comparaciones.php`
+
+Regla: **primero predices** en papel y **después compruebas**.
+
+1. Crea `$edad = 17;` y `$edadTexto = "17";`
+2. Antes de ejecutar, apunta qué crees que dará cada una (true o false):
+
+```
+a)  $edad == $edadTexto
+b)  $edad === $edadTexto
+c)  $edad != $edadTexto
+d)  $edad !== $edadTexto
+e)  $edad >= 18
+f)  $edad >= 15 && $edad <= 20
+g)  $edad < 15 || $edad > 60
+h)  !($edad >= 18)
+```
+
+3. Haz un `var_dump` de cada una y comprueba. ¿Cuántas acertaste? De las que fallaste, ¿por qué?
+
+> **Solución:** a) true · b) false · c) false · d) true · e) false · f) true · g) false · h) true
+>
+> **Conclusiones:**
+> - `>=` se lee "mayor **o igual**": 17 >= 17 es true.
+> - La **última** instrucción antes de `?>` puede ir sin `;` porque `?>` cierra la instrucción. Aun así, **ponlo siempre**: si después añades otra línea, saltará un Parse error.
+
+### Ejercicio 2 · `acceso.php`
+
+1. Variables de un socio:
+   ```php
+   $edad = 65;
+   $cuotaPagada = true;
+   $sancionado = false;
+   ```
+2. **Puede entrar** si tiene la cuota pagada **y no** está sancionado. Guarda el resultado en `$puedeEntrar` y haz `var_dump`.
+3. **Tiene descuento** si es joven (de 15 a 20, ambos incluidos) **o** senior (más de 60). Guarda el resultado en `$tieneDescuento` y haz `var_dump`.
+
+*Pista: el resultado de una comparación se puede guardar en una variable: `$esMayor = $edad >= 18;`*
+
+**Preguntas:** predice los dos resultados. Después cambia `$sancionado` a `true` y `$edad` a `40`. ¿Qué cambia en cada uno y por qué?
+
+> **Conclusiones:**
+> - `$puedeEntrar = $cuotaPagada && !$sancionado;` → con sancionado: `true && false` = false.
+> - `($edad >= 15 && $edad <= 20) || $edad > 60` → con 40: `(true && false) || false` = false.
+> - "**Más de** 60" es `> 60`; "60 **o más**" es `>= 60`. Prueba siempre el valor del límite.
+> - Si cambias el código, cambia también su comentario.
