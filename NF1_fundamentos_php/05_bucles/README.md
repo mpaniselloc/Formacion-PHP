@@ -195,3 +195,203 @@ Un bucle también puede ir **hacia atrás**, con `--`.
 > | `do...while` | **después**: `-1 > 0` false | 1 | `0 · ¡YA!` |
 >
 > - Para ver la diferencia entre dos versiones, cambia **solo una cosa** (aquí, el valor inicial) y deja el resto igual.
+
+---
+
+# 05-B · `for`, `break` y `continue`
+
+## 6. `for`: las 3 piezas en una sola línea
+
+Recuerda las 3 piezas de todo bucle: **inicio**, **condición** y **cambio**. En el `while` van en 3 sitios distintos. El `for` las junta en **una línea**, separadas por **punto y coma**:
+
+```php
+//    inicio    condición   cambio
+for ($i = 1;   $i <= 5;    $i++) {
+    echo "<p>$i</p>";
+}
+```
+
+Hace **exactamente lo mismo** que este `while`:
+
+```php
+$i = 1;                  // inicio
+while ($i <= 5) {        // condición
+    echo "<p>$i</p>";
+    $i++;                // cambio
+}
+```
+
+### Cómo lo lee PHP
+
+```
+1. Ejecuta el INICIO        ($i = 1)          ← solo UNA vez, al principio
+2. Comprueba la CONDICIÓN   ($i <= 5)         → si es false, sale
+3. Ejecuta el BLOQUE        (echo ...)
+4. Ejecuta el CAMBIO        ($i++)
+5. Vuelve al paso 2
+```
+
+Fíjate: el cambio (`$i++`) se ejecuta **al final** de cada vuelta, **después** del bloque, aunque se escriba arriba.
+
+> 📒
+> - `for (inicio; condición; cambio) { ... }`
+> - Dentro del paréntesis van **dos `;`**, no tres. Después del `)` **no** va `;`.
+> - Ventaja: es **imposible olvidar el `$i++`**, porque está en la misma línea.
+
+### `for` o `while`: ¿cuál uso?
+
+| Uso | Cuándo | Ejemplo |
+|---|---|---|
+| `for` | **Sé cuántas vueltas** voy a dar | 4 series, 7 días, del 1 al 10 |
+| `while` | **No sé cuántas vueltas**: repito **hasta que** pase algo | Ahorrar hasta llegar a 300€ |
+
+> 📒 Sé cuántas vueltas → `for`. Repito hasta que pase algo → `while`.
+
+### Otras formas de contar
+
+```php
+for ($i = 10; $i >= 1; $i--) { ... }     // hacia atrás: 10, 9, ... 1
+for ($i = 0; $i <= 20; $i += 5) { ... }  // de 5 en 5: 0, 5, 10, 15, 20
+```
+
+## 7. `break`: salir del bucle ya
+
+`break` **corta el bucle** en ese momento, aunque la condición siga siendo true. Ya lo conoces del `switch`: allí también significa "sal de aquí".
+
+```php
+for ($dia = 1; $dia <= 7; $dia++) {
+    if ($dia == 4) {
+        echo "<p>Día $dia: lesión. Se acaba la semana.</p>";
+        break;                   // sale del for: los días 5, 6 y 7 no se ejecutan
+    }
+    echo "<p>Día $dia: entreno</p>";
+}
+```
+
+Muestra los días 1, 2 y 3 como entreno, y el 4 con la lesión. Después, nada más.
+
+> 📒 `break` = **salir del bucle** inmediatamente. Lo de después del `break` (y las vueltas que quedaban) no se ejecuta.
+
+## 8. `continue`: saltar esta vuelta
+
+`continue` **se salta el resto de esta vuelta** y pasa a la **siguiente**. El bucle **no** se acaba.
+
+```php
+for ($dia = 1; $dia <= 7; $dia++) {
+    if ($dia == 3) {
+        continue;                // el día 3 no se muestra, pero sigue con el 4
+    }
+    echo "<p>Día $dia: entreno</p>";
+}
+```
+
+Muestra los días 1, 2, 4, 5, 6 y 7.
+
+> 📒
+> | | ¿Qué hace? | ¿Sigue el bucle? |
+> |---|---|---|
+> | `break` | Sale del bucle | ❌ No, se acaba |
+> | `continue` | Se salta **esta** vuelta | ✅ Sí, sigue con la siguiente |
+>
+> Los dos van casi siempre **dentro de un `if`**: sin `if`, se ejecutarían en la primera vuelta.
+
+⚠️ Cuidado con `continue` dentro de un **`while`**: si el `$i++` va **después** del `continue`, nunca se ejecuta en esa vuelta y tienes un **bucle infinito**. En el `for` no pasa, porque el cambio está en la cabecera.
+
+## 9. Bucles que generan HTML
+
+Un bucle puede generar trozos de página. Esto lo usaremos mucho con formularios:
+
+```php
+echo "<select name='edad'>";
+for ($edad = 16; $edad <= 20; $edad++) {
+    echo "<option value='$edad'>$edad años</option>";
+}
+echo "</select>";
+```
+
+Genera un desplegable con 5 opciones (16 a 20 años) sin escribirlas a mano.
+
+> 📒 Lo que va **antes** y **después** del bucle (`<select>`, `</select>`) sale **una vez**. Lo de **dentro**, una vez **por vuelta**.
+
+## ✏️ Ejercicios 05-B
+
+### Ejercicio 1 · `plan.php`
+
+Plan de entrenamiento de una semana.
+
+1. Con un `for`, recorre los días del **1 al 7** y muestra un `<p>` por día: *"Día 1: Brazo"*, *"Día 2: Pierna"*...
+2. Los días **pares** son de *Pierna* y los **impares** de *Brazo*. Usa `%` (Parte 03) y el **ternario** (Parte 04) para decidirlo.
+3. Debajo, escribe **el mismo plan con un `while`** y comprueba que sale igual.
+
+**Preguntas:**
+- ¿Cuántas líneas ocupa cada versión? ¿Cuál es mejor para este caso y por qué?
+- En el `while`, ¿qué pasa si pones el `$dia++` **antes** del `echo` en vez de después? Predice primero y después pruébalo.
+
+> **Conclusiones:**
+> - El ternario dentro de la concatenación, entre paréntesis: `"Día " . $i . ": " . ($i % 2 == 0 ? "Pierna" : "Brazo")`. Con el ternario, 3 líneas; con `if/else`, 7.
+> - Para 7 días (vueltas conocidas), mejor `for`: las 3 piezas en una línea y no se puede olvidar el `$i++`.
+> - Con el `$dia++` **antes** del `echo` salen los días **2 al 8**: no solo falta el 1, también **sobra el 8**. En la última vuelta, `$dia` vale 7, pasa la condición, sube a 8 y se muestra. En el `while`, el **orden** dentro del bloque importa.
+> - Nombres de contador: `$i` es lo habitual en un `for` corto, pero un nombre con significado (`$dia`) se lee mejor que `$x` o `$y`.
+
+### Ejercicio 2 · `horario.php` (`continue` y HTML)
+
+El gimnasio abre de **8 a 21 h**, pero cierra de **14 a 15 h** para comer.
+
+1. Con un `for`, genera un desplegable `<select name="hora">` con una `<option>` por hora: *"08:00"*, *"09:00"*... hasta *"21:00"*.
+2. Usa **`continue`** para saltarte las **14** y las **15** (en **una sola** condición).
+3. Debajo del desplegable, muestra cuántas horas hay disponibles con un **contador** que vaya sumando dentro del bucle.
+
+*Pista: para que salga "08:00" y no "8:00", puedes comprobar si la hora es menor que 10 y añadir el "0" delante con el ternario.*
+
+**Preguntas:**
+- ¿Cuántas horas disponibles salen? Predice primero.
+- Si pones el contador **antes** del `if` con el `continue`, ¿qué número sale? ¿Por qué?
+
+> **Conclusiones:**
+> - Formato con cero delante: `$texto = ($h < 10 ? "0" . $h : $h) . ":00";` → 8 da `"08:00"` y 16 da `"16:00"`.
+> - Comillas dentro de un texto: lo fácil son **simples dentro de dobles** (`"<option value='$h'>"`). También se puede **escapar** con `\"`, pero se lee peor.
+> - De 8 a 21 son 14 horas; sin la 14 y la 15 quedan **12**.
+> - `continue` solo se salta **lo que viene después** de él. Con el contador **antes** del `if`, las horas saltadas ya se han contado y sale **14**.
+
+### Ejercicio 3 · `saldo.php` (`break`)
+
+Un socio tiene **100€** de saldo en su tarjeta y quiere reservar hasta **10 clases** de **15€** cada una.
+
+1. Crea `$saldo = 100;`, `$precioClase = 15;` y un contador `$reservadas = 0;`.
+2. Con un `for` de la clase **1 a la 10**, en cada vuelta:
+   - Si el saldo **no llega** para pagar la clase, muestra *"Clase X: saldo insuficiente (te quedan Y€)"* y **sal del bucle con `break`**.
+   - Si llega, resta el precio, suma 1 a las reservadas y muestra *"Clase X reservada. Te quedan Y€"*.
+3. Después del bucle, muestra: *"Has reservado N clases."*
+
+**Preguntas:**
+- Antes de ejecutar, haz la traza: ¿cuántas clases se reservan y cuánto sobra?
+- ¿Qué pasaría si **primero** restaras el precio y **después** comprobaras el saldo? Predice qué saldo saldría en la última clase.
+- ¿Qué pasaría si quitaras el `break`? ¿Seguiría reservando clases?
+
+> **Conclusiones:**
+> - Traza: 85, 70, 55, 40, 25, 10 → **6 clases**, sobran **10€**. La 7 da "saldo insuficiente" y el `break` corta.
+> - "Tener suficiente" es `$saldo >= $precioClase`: con 15€ justos **sí** se puede pagar (valor límite).
+> - Primero **comprobar**, después **actuar**. Si restas antes de comprobar, en la clase 7 el saldo queda en **−5€**.
+> - Sin el `break` no se reservan más clases (el saldo sigue en 10€), pero el aviso sale **4 veces** (clases 7 a 10). El `break` evita **vueltas inútiles**.
+> - El resumen final ("Has reservado 6 clases") va **fuera** del bucle, después de la `}` que lo cierra. Dentro, saldría una vez por vuelta.
+
+---
+
+## 🧭 Resumen de la Parte 05
+
+| Quiero... | Uso |
+|---|---|
+| Repetir sabiendo **cuántas vueltas** | `for` |
+| Repetir **hasta que** pase algo | `while` |
+| Que se ejecute **al menos una vez** | `do...while` |
+| **Salir** del bucle ya | `break` |
+| **Saltarme** esta vuelta y seguir | `continue` |
+| Ir sumando o juntando texto | **acumulador**, creado **antes** del bucle |
+
+> 📒 **Errores típicos con bucles:**
+> - Olvidar el `$i++` → **bucle infinito**.
+> - Condición al revés (`<=` contando hacia atrás) → **0 vueltas**, sin error.
+> - `>` frente a `>=` → una vuelta **de más o de menos**: mira el **valor límite**.
+> - El acumulador **dentro** del bucle → se reinicia en cada vuelta.
+> - Un `echo` de resumen **dentro** del bucle → sale repetido.
+> - Ante la duda: **haz la traza**, sobre todo de la **primera** y la **última** vuelta.
