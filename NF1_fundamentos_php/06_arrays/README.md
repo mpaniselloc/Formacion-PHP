@@ -259,3 +259,190 @@ En los formularios, a veces los datos llegan como **un texto** separado por coma
 > - `array_sum` y `max` dan lo mismo que el `foreach`: **332.5** y **75**.
 > - `in_array("pilates", ...)` → **false**: distingue mayúsculas. ⚠️ El mensaje "No tenemos Pilates" sería **mentira** para el usuario: sí lo tenemos, escrito de otra forma. Con datos de formularios, antes de comparar hay que **normalizar** el texto (lo veremos en la Parte 10).
 > - `$clases = sort($clases);` → `var_dump` da `bool(true)`: `sort` ordena el array original y **devuelve true**. Al asignarlo, **pierdes el array**.
+
+---
+
+# 06-B · Arrays asociativos y arrays de arrays
+
+## 8. Array asociativo: casillas con nombre
+
+En un array indexado, las casillas se llaman 0, 1, 2... Para guardar **los datos de un socio** eso es confuso: ¿qué era `$socio[1]`, la edad o el email?
+
+En un **array asociativo**, cada casilla tiene un **nombre** (la **clave**) que tú eliges:
+
+```php
+$socio = [
+    "nombre" => "Marc",
+    "edad"   => 35,
+    "pagada" => true,
+];
+```
+
+```
+$socio
+┌──────────┬──────────┬──────────┐
+│  "Marc"  │    35    │   true   │
+└──────────┴──────────┴──────────┘
+  "nombre"    "edad"    "pagada"      ← CLAVE (en vez de 0, 1, 2)
+```
+
+> 📒
+> - **Clave** `=>` **valor**. La flecha `=>` se lee "vale".
+> - Las claves son textos, entre comillas.
+> - Se escribe **una clave por línea** para que se lea bien. La coma después del último elemento es opcional.
+> - Indexado → posición (`[0]`). Asociativo → nombre (`["edad"]`).
+
+## 9. Leer, cambiar y añadir
+
+```php
+echo $socio["nombre"];          // Marc
+$socio["edad"] = 36;            // CAMBIAR (la clave ya existe)
+$socio["email"] = "m@gym.com";  // AÑADIR (la clave no existía)
+```
+
+Funciona igual que una variable: si la clave **existe**, se cambia; si **no existe**, se crea.
+
+### ⚠️ Dentro de comillas dobles
+
+```php
+echo "Hola " . $socio["nombre"];      // ✅ concatenando (lo más claro)
+echo "Hola {$socio['nombre']}";       // ✅ entre llaves { }
+echo "Hola $socio['nombre']";         // ❌ Parse error
+```
+
+> 📒 Para meter un valor de un array asociativo en un texto: **concatenar** (lo más seguro) o rodearlo de **llaves** `{$socio['nombre']}`.
+
+### Clave que no existe
+
+```php
+echo $socio["telefono"];                     // Warning: Undefined array key "telefono"
+echo $socio["telefono"] ?? "Sin teléfono";   // ✅ Sin teléfono
+isset($socio["telefono"]);                   // false → ¿existe (y no es null)?
+```
+
+> 📒 Antes de leer una clave que **quizá no exista**: `??` para un valor por defecto, o `isset()` para preguntar. **Esto se usa siempre con formularios** (`$_POST["nombre"] ?? ""`).
+
+## 10. Recorrer un asociativo: `foreach` con clave
+
+```php
+foreach ($socio as $clave => $valor) {
+    echo "<p>$clave: $valor</p>";
+}
+```
+
+```
+nombre: Marc
+edad: 36
+pagada: 1        ← true se muestra como 1 (Parte 03)
+email: m@gym.com
+```
+
+Es el mismo `foreach ($array as $indice => $valor)` de la 06-A: ahora, en vez de un número, `$clave` es el **nombre** de la casilla.
+
+## 11. Arrays de arrays: una lista de socios
+
+Un socio es un array asociativo. **Varios socios** son un array indexado **de** arrays asociativos:
+
+```php
+$socios = [
+    ["nombre" => "Marc",  "edad" => 35, "cuota" => 30],
+    ["nombre" => "Laura", "edad" => 28, "cuota" => 80],
+    ["nombre" => "Pau",   "edad" => 62, "cuota" => 30],
+];
+```
+
+```
+$socios
+  [0] → ["nombre" => "Marc",  "edad" => 35, "cuota" => 30]
+  [1] → ["nombre" => "Laura", "edad" => 28, "cuota" => 80]
+  [2] → ["nombre" => "Pau",   "edad" => 62, "cuota" => 30]
+```
+
+Para leer un dato: **primero la posición, después la clave**:
+
+```php
+echo $socios[1]["nombre"];    // Laura
+```
+
+Y para recorrerlos, un `foreach` donde **cada vuelta es un socio entero**:
+
+```php
+foreach ($socios as $socio) {
+    echo "<p>" . $socio["nombre"] . " tiene " . $socio["edad"] . " años</p>";
+}
+```
+
+> 📒
+> - Array de arrays = **una lista** (indexado) **de fichas** (asociativos). Es como una **tabla**: cada fila es un socio y cada clave es una columna.
+> - `$socios[1]["nombre"]` → fila 1, columna "nombre".
+> - ⭐ **Es exactamente lo que devuelve la base de datos** en NF3 (`fetchAll`) y lo que trae un JSON en NF4. Si dominas esto, tienes media NF3 hecha.
+
+## ✏️ Ejercicios 06-B
+
+### Ejercicio 1 · `ficha_socio.php`
+
+1. Crea un array asociativo `$socio` con estas claves: `nombre`, `edad`, `actividad`, `cuota` (con decimales) y `activo` (bool, `true`). Una clave por línea.
+2. Muestra una ficha con un `<h2>` con el nombre y debajo un `<p>` por dato: *"Edad: 35 años"*, *"Actividad: Spinning"*, *"Cuota: 29.90€"*... Usa **concatenación**.
+3. El socio cumple años: **suma 1** a la edad con `++`. Añade una clave nueva, `telefono`.
+4. Con un `foreach ($socio as $clave => $valor)`, muestra todos los datos en una `<ul>` con un `<li>` por dato: *"edad: 36"*.
+5. Muestra el email con `??`, sin haber creado nunca la clave `email`: *"Email: no indicado"*.
+
+**Preguntas:**
+- En el paso 4, ¿qué sale para la clave `activo`? ¿Por qué? ¿Cómo harías que saliera *"Sí"*? *(Pista: Parte 04.)*
+- ¿Qué pasa si escribes `echo "Hola $socio['nombre']";`? ¿Qué tipo de error es?
+
+> **Conclusiones:**
+> - Para que un bool salga como texto: ternario → `($socio["activo"] ? "Sí" : "No")`. Dentro del `foreach`, un `if ($clave === "activo")` permite tratar esa clave de forma especial.
+> - `29.90` se muestra como `29.9`: los float **pierden los ceros finales**. Para precios: `number_format($precio, 2)` → `"29.90"`; en formato español, `number_format($precio, 2, ",", ".")` → `"29,90"`.
+> - Los **teléfonos se guardan como texto** (`"666666666"`), no como número: un número que empieza por 0 se interpreta como **octal** (`0612345670` → `103402424`) o da Parse error, y `"+34 666..."` no es un número.
+> - `??` solo sustituye el valor, no el texto que lo rodea: `"Email: " . ($socio["email"] ?? "no indicado")`. Así, si el email existe, también sale con su etiqueta.
+> - Dentro de una `<ul>` solo puede haber `<li>`: el `<hr>` y el email van **fuera**.
+> - `echo "Hola $socio['nombre']";` → **Parse error**. Lo correcto es `{$socio['nombre']}`. ⚠️ `${socio['nombre']}` funciona, pero está **obsoleto** desde PHP 8.2 (`Deprecated: Using ${var} in strings is deprecated`).
+
+### Ejercicio 2 · `socios.php` (array de arrays)
+
+1. Crea `$socios`, un array con **4 socios**. Cada uno es un array asociativo con `nombre`, `edad`, `cuota` y `activo`. Que al menos uno sea mayor de 60 y otro esté inactivo.
+2. Muestra sin bucle: *"La cuota de Laura es 80€"*, leyendo directamente `$socios[posición]["clave"]`.
+3. Con un `foreach`, muestra los socios en una **tabla HTML** (`<table>`): una fila de cabecera (`<th>`) con *Nombre, Edad, Cuota, Estado* y una fila (`<tr>`) por socio. En *Estado* debe salir *"Activo"* o *"Inactivo"*.
+4. En el **mismo** `foreach`, calcula con acumuladores el **total de cuotas** de los socios **activos** y **cuántos** socios activos hay.
+5. Debajo de la tabla, muestra: *"Socios activos: X. Ingresos del mes: Y€"* (con tus números).
+6. Añade un quinto socio con `$socios[] = [...]` **antes** del `foreach`. ¿Tienes que tocar algo más?
+
+**Preguntas:**
+- ¿Qué sale con `echo $socios[1];`? ¿Por qué?
+- Si en un socio olvidas la clave `cuota`, ¿qué pasa en la tabla? ¿Cómo lo evitarías? *(Pista: 06-B, sección 9.)*
+
+> **Conclusiones:**
+> - `$socios[2]["nombre"]` → primero la **posición** (fila), después la **clave** (columna).
+> - Cabecera automática: `foreach ($socios[0] as $clave => $valor)` recorre el primer socio y usa sus **claves** como nombres de columna.
+> - **`foreach` dentro de `foreach`** (bucles anidados): el de fuera recorre los **socios** (filas) y el de dentro, los **datos** de cada socio (celdas).
+> - Los acumuladores van en el `foreach` de **socios**, no en el de celdas: allí se sumarían una vez por cada celda.
+> - Dentro del bucle, el socio es un array asociativo: `$valor["activo"]`, `$valor["cuota"]`.
+> - Con `$socios[] = [...]` antes del bucle, la tabla y los totales se actualizan **solos**.
+> - `echo $socios[1];` → `Warning: Array to string conversion`: `$socios[1]` es el socio **entero**, no un dato.
+> - Si falta una clave en un socio: a esa fila le falta una celda y `$valor["cuota"]` da `Warning: Undefined array key`. Se evita con `$valor["cuota"] ?? 0`.
+
+---
+
+## 🧭 Resumen de la Parte 06
+
+| Quiero... | Escribo |
+|---|---|
+| Una lista | `$clases = ["Yoga", "Pilates"];` |
+| Una ficha con nombres | `$socio = ["nombre" => "Marc", "edad" => 35];` |
+| Una lista de fichas (tabla) | `$socios = [ [...], [...] ];` |
+| Leer | `$clases[0]` · `$socio["nombre"]` · `$socios[1]["nombre"]` |
+| Añadir al final | `$clases[] = "Zumba";` |
+| Añadir/cambiar una clave | `$socio["email"] = "...";` |
+| Cuántos hay | `count($array)` |
+| Recorrer | `foreach ($array as $valor)` · `foreach ($array as $clave => $valor)` |
+| Clave que quizá no existe | `$socio["email"] ?? "no indicado"` · `isset($socio["email"])` |
+| Ver el array (depurar) | `echo "<pre>"; print_r($array); echo "</pre>";` |
+
+> 📒 **Errores típicos con arrays:**
+> - El primer índice es **0**; el último, `count - 1`.
+> - `echo $array;` → `Array to string conversion`. Para ver un array: `print_r`.
+> - Clave o índice que no existe → `Undefined array key`. Usa `??` o `isset`.
+> - `"$socio['nombre']"` → Parse error. Usa `{$socio['nombre']}` o concatena.
+> - En un `foreach`, `$valor` es una **copia**: para cambiar el array, usa `$array[$clave]`.
+> - `sort($array);` sin asignar.
