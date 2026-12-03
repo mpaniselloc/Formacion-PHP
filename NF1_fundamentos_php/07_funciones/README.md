@@ -221,3 +221,221 @@ Vamos a reutilizar lo de las Partes 03, 04 y 06, ahora con funciones.
 > - `saludar("Marc")` usa el valor por defecto (`"Hola"`); `saludar("Marc", "Buenos días")` lo sustituye.
 > - `saludar()` sin argumentos → `Fatal error: Uncaught ArgumentCountError: Too few arguments to function saludar(), 0 passed ... and at least 1 expected`. El "at least 1": `$nombre` es obligatorio y `$saludo`, opcional.
 > - Los separadores los pones tú: con `" , "` sale `"Hola , Marc"`; lo correcto es `", "`.
+
+---
+
+# 07-B · Ámbito de las variables y funciones de texto
+
+## 7. El ámbito: cada función es una habitación cerrada
+
+Mira este código. Parece que debería funcionar:
+
+```php
+$iva = 0.21;
+
+function calcularIva($precio) {
+    return $precio * $iva;
+}
+
+echo calcularIva(100);
+```
+
+Pero sale esto:
+
+```
+Warning: Undefined variable $iva
+0
+```
+
+**¿Por qué?** Cada función es como una **habitación con la puerta cerrada**. Dentro solo existen:
+1. Sus **parámetros** (`$precio`).
+2. Las variables que se **crean dentro** de ella.
+
+`$iva` se creó **fuera**, en el pasillo. Desde dentro de la habitación **no se ve**. Para la función, `$iva` no existe: vale `null`, y `100 * null` da **0**.
+
+Y al revés también: una variable creada **dentro** de una función **desaparece** al terminar y **no existe fuera**.
+
+```php
+function contar() {
+    $total = 5;          // existe solo DENTRO
+}
+contar();
+echo $total;             // Warning: Undefined variable $total
+```
+
+> 📒
+> - **Ámbito** (*scope*) = dónde "vive" una variable.
+> - Una función **no ve** las variables de fuera, y fuera **no se ven** las de dentro.
+> - Lo único que **entra** son los **parámetros**; lo único que **sale** es el **`return`**.
+
+### Cómo se soluciona
+
+**✅ Opción 1 (la buena): pasarlo como parámetro.**
+
+```php
+function calcularIva($precio, $iva) {
+    return $precio * $iva;
+}
+echo calcularIva(100, 0.21);    // 21
+```
+
+**✅ Opción 2: una constante**, para valores fijos que **nunca cambian** mientras se ejecuta la página (el IVA, el nombre del gimnasio...). Las constantes **sí** se ven dentro de las funciones:
+
+```php
+const IVA = 0.21;                // sin $, en MAYÚSCULAS
+
+function calcularIva($precio) {
+    return $precio * IVA;        // ✅ 21
+}
+```
+
+**⚠️ Opción 3: `global $iva;`** dentro de la función. Funciona, pero **evítala**: la función depende de algo de fuera que no se ve en su cabecera, y un cambio en cualquier parte puede romperla.
+
+> 📒
+> - Lo que la función necesita, **por parámetro**.
+> - Valores fijos de toda la aplicación → **constante**: `const IVA = 0.21;` (sin `$`, en mayúsculas, no se puede cambiar).
+> - `global` → existe, pero no lo uses.
+
+### Los parámetros son copias
+
+```php
+function sumarSesion($sesiones) {
+    $sesiones++;
+}
+
+$misSesiones = 3;
+sumarSesion($misSesiones);
+echo $misSesiones;              // 3  ← ¡no ha cambiado!
+```
+
+La función recibe **una copia** del valor (como el `$valor` del `foreach`). Lo que haga con la copia no afecta a la variable de fuera. Para cambiarla, la función **devuelve** el resultado y tú lo **guardas**:
+
+```php
+function sumarSesion($sesiones) {
+    return $sesiones + 1;
+}
+$misSesiones = sumarSesion($misSesiones);    // 4
+```
+
+> 📒 Un parámetro es una **copia**: cambiarlo dentro de la función no cambia la variable de fuera. Para que cambie: `return` + guardarlo (`$x = funcion($x);`).
+
+## 8. Funciones de texto que trae PHP
+
+| Función | Qué hace | Ejemplo | Resultado |
+|---|---|---|---|
+| `strlen($t)` | Longitud (en **bytes**) | `strlen("Hola")` | `4` |
+| `mb_strlen($t)` | Longitud (en **letras**) | `mb_strlen("Año")` | `3` |
+| `trim($t)` | Quita espacios al **principio y al final** | `trim("  Pilates  ")` | `"Pilates"` |
+| `strtolower($t)` | Todo en **minúsculas** | `strtolower("PiLaTes")` | `"pilates"` |
+| `strtoupper($t)` | Todo en **MAYÚSCULAS** | `strtoupper("yoga")` | `"YOGA"` |
+| `ucfirst($t)` | **Primera** letra en mayúscula | `ucfirst("yoga")` | `"Yoga"` |
+| `str_replace($a, $b, $t)` | Cambia `$a` por `$b` | `str_replace("a", "4", "Pilates")` | `"Pil4tes"` |
+| `str_contains($t, $buscar)` | ¿Contiene...? → bool | `str_contains("m@gym.com", "@")` | `true` |
+| `substr($t, $inicio, $cuantos)` | Un trozo | `substr("Spinning", 0, 4)` | `"Spin"` |
+
+⚠️ **Las letras con tilde y la ñ:** `strlen("Año")` da **4**, no 3, porque la `ñ` ocupa 2 bytes (como el `€`, que ocupa 3). Y `strtoupper("año")` da `"AñO"`: no sabe pasar la ñ a mayúscula. Para textos en español, las versiones **`mb_`**: `mb_strlen`, `mb_strtoupper`, `mb_strtolower`.
+
+> 📒
+> - `trim` → espacios fuera. `strtolower` / `strtoupper` / `ucfirst` → mayúsculas y minúsculas.
+> - `str_contains` → ¿contiene? · `str_replace` → cambiar · `substr` → un trozo · `strlen` → longitud.
+> - Con tildes o ñ, usa las `mb_`: `mb_strlen`, `mb_strtoupper`, `mb_strtolower`.
+
+## 9. Normalizar: preparar el texto antes de comparar
+
+¿Recuerdas el `in_array("pilates", ...)` que daba false? Lo que escribe un usuario puede venir de mil formas: `"pilates"`, `"PILATES"`, `"  Pilates "`... **Normalizar** es dejarlo siempre igual **antes** de comparar:
+
+```php
+function normalizar($texto) {
+    return ucfirst(strtolower(trim($texto)));
+}
+
+normalizar("  pILATES ");    // "Pilates"
+in_array(normalizar("  pilates "), ["Yoga", "Pilates"]);    // true ✅
+```
+
+Se lee **de dentro hacia fuera**: primero `trim` (quita espacios), después `strtolower` (todo en minúsculas) y por último `ucfirst` (primera en mayúscula).
+
+> 📒 **Normalizar** = dejar el texto en un formato fijo (`trim` + minúsculas...) **antes** de compararlo o guardarlo. Es el primer paso de **validar un formulario** (Parte 10).
+
+## ✏️ Ejercicios 07-B
+
+### Ejercicio 1 · `ambito.php`
+
+1. Crea `$precioBase = 30;` y, **debajo**, una función `mostrarPrecio()` (sin parámetros) que **devuelva** `"Precio: " . $precioBase . "€"`. Muéstrala con `echo`.
+   **Antes de ejecutar, predice** qué saldrá. Después ejecútalo.
+2. **Arreglo A:** crea `mostrarPrecioA($precio)` que reciba el precio **por parámetro**.
+3. **Arreglo B:** crea una constante `const PRECIO_BASE = 30;` y una función `mostrarPrecioB()` que la use.
+4. **Experimento con copias:** crea `$sesiones = 3;` y una función `sumarSesion($sesiones)` que haga `$sesiones++;` **sin `return`**. Llámala y haz `echo $sesiones;`. ¿Cuánto vale? Después cámbiala para que **devuelva** `$sesiones + 1` y guárdalo: `$sesiones = sumarSesion($sesiones);`.
+
+**Preguntas:**
+- ¿Qué ha salido en el paso 1? ¿Por qué, si `$precioBase` está escrita justo encima?
+- ¿Cuándo usarías el arreglo A y cuándo el B?
+- En el paso 4, ¿por qué la primera versión no cambia `$sesiones`, si dentro y fuera se llaman igual?
+
+> **Conclusiones:**
+> - Paso 1: `Warning: Undefined variable $precioBase` y sale `"Precio: €"`. Es un **Warning**, no un error que pare la página: el resto se sigue ejecutando. Que la variable esté escrita **justo encima** da igual: está **fuera** de la función.
+> - **Arreglo A (parámetro)** → para datos que **cambian** de una llamada a otra (el precio de cada socio, cada clase...). Es lo normal.
+> - **Arreglo B (constante)** → para valores **fijos** de toda la aplicación, que no cambian nunca durante la ejecución (IVA, precio base, nombre del gimnasio).
+> - Paso 4: sale **3**, y después **4**. El `$sesiones` de dentro de la función y el de fuera **se llaman igual pero son variables distintas**, cada una en su ámbito: la función recibe una **copia**. Solo con `return` + guardarlo cambia la de fuera.
+
+### Ejercicio 2 · `normalizar.php` (funciones de texto)
+
+Imagina que estos datos llegan de un formulario, escritos "a lo loco" por el socio:
+
+```php
+$nombre   = "  mARC  ";
+$email    = "  Marc@GYM.com ";
+$clase    = "  pilates";
+$telefono = "666 55 44 33";
+$clases   = ["Yoga", "Pilates", "Spinning"];
+```
+
+1. Crea `normalizarNombre($texto)` que devuelva el nombre sin espacios y con solo la primera en mayúscula: `"Marc"`.
+2. Crea `normalizarEmail($texto)` que devuelva el email sin espacios y todo en minúsculas: `"marc@gym.com"`.
+3. Crea `emailValido($email)` que devuelva `true` si el email **contiene** una `@` **y** un `.`. *(Versión sencilla: en la Parte 10 veremos la buena.)*
+4. Crea `limpiarTelefono($texto)` que devuelva el teléfono **sin espacios**: `"666554433"`. Y `telefonoValido($telefono)` que devuelva `true` si tiene **exactamente 9** caracteres.
+5. Comprueba con `in_array` si la clase (normalizada con `normalizarNombre`) está en `$clases`.
+6. Muestra una ficha con los datos limpios y, para el email y el teléfono, *"(válido)"* o *"(no válido)"*.
+
+**Preguntas:**
+- Prueba `normalizarNombre("  ÁLVARO ")`. ¿Sale bien? ¿Por qué? *(Pista: sección 8, tildes.)*
+- ¿Qué devuelve `strlen("Íñigo")`? ¿Y `mb_strlen("Íñigo")`? ¿Cuál usarías para comprobar que un nombre tiene al menos 3 letras?
+
+> **Conclusiones:**
+> - La clase se compara **ya limpia**: `$claseLimpia = normalizarNombre($clase);` y después `in_array($claseLimpia, $clases)`. Llamar a `normalizarNombre($clase);` sin guardar el resultado no sirve: se pierde.
+> - Para quitar espacios **de en medio**, `str_replace(" ", "", $texto)`. `trim` solo quita los de los extremos.
+> - `ucfirst(strtolower(...))` **falla con tildes y ñ**, porque trabaja con letras inglesas:
+>
+> | Entrada | `ucfirst(strtolower(trim(...)))` | ¿Bien? |
+> |---|---|---|
+> | `"  ÁLVARO "` | `"Álvaro"` | ✅ de casualidad (la Á no se toca) |
+> | `"  álvaro "` | `"álvaro"` | ❌ no pone la Á en mayúscula |
+> | `"  ÍÑIGO "` | `"ÍÑigo"` | ❌ no pasa la Ñ a minúscula |
+>
+> - ✅ Para nombres en español: `mb_convert_case(trim($texto), MB_CASE_TITLE)` → `"Álvaro"`, `"Íñigo"` y hasta `"María José"` (pone en mayúscula la primera de **cada** palabra).
+> - `strlen("Íñigo")` → **7** bytes (la Í y la ñ ocupan 2 cada una); `mb_strlen("Íñigo")` → **5** letras. Para contar letras de lo que escribe un usuario, **`mb_strlen`**.
+> - Prueba también con datos **malos** (`"marcgym.com"`, `"666 55 44"`) para ver que sale "no válido".
+
+---
+
+## 🧭 Resumen de la Parte 07
+
+| Quiero... | Escribo |
+|---|---|
+| Crear una función | `function calcularIva($precio) { ... }` |
+| Que devuelva un resultado | `return $precio * 0.21;` |
+| Usar el resultado | `$iva = calcularIva(100);` · `echo calcularIva(100);` |
+| Un parámetro opcional | `function saludar($nombre, $saludo = "Hola")` |
+| Indicar tipos | `function formatearPrecio(float $p): string` |
+| Un valor fijo para toda la página | `const IVA = 0.21;` |
+| Limpiar un texto | `trim`, `mb_strtolower`, `mb_convert_case(..., MB_CASE_TITLE)`, `str_replace` |
+| Comprobar un texto | `str_contains`, `mb_strlen`, `in_array` |
+
+> 📒 **Errores típicos con funciones:**
+> - `echo` dentro de la función en vez de `return` → el resultado no se puede guardar (`NULL`).
+> - Llamar a la función **sin guardar** lo que devuelve → se pierde.
+> - Usar dentro una variable de **fuera** → `Warning: Undefined variable`. Pásala por parámetro.
+> - Creer que cambiar un parámetro cambia la variable de fuera → es una **copia**.
+> - Faltan argumentos → `Fatal error: ArgumentCountError`.
+> - Comparar un bool con un texto (`$activo == "activo"`) o añadir `? true : false` a una comparación.
+> - Textos en español con `strlen` / `strtoupper` / `ucfirst` → usa las `mb_`.
