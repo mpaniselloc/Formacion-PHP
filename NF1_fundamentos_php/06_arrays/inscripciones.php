@@ -30,7 +30,7 @@
   echo "</pre>";
 
   // Ahora mostraremos en una sola linea usando el implode (LO contrario a explode) separado con |
-  echo "<p>Actividades disponibles: " . implode("|", $actividades) . "</p>";
+  echo "<p>Actividades disponibles: " . implode(" | ", $actividades) . "</p>";
 
   //Copiamos el array de los pesos utilizado en la actividad anterior y calcularemos el total y el maximo.
   echo "<hr>";

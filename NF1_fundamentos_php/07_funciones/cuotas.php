@@ -15,7 +15,7 @@
 
   function tieneDescuento($edad)
   {
-    return ($edad >= 15 && $edad <= 20) || ($edad > 60) ? true : false;
+    return ($edad >= 15 && $edad <= 20) || $edad > 60; // la comparación ya devuelve true o false
   }
 
   //Tambien la podemos hacer con if normal, la llamaremos tieneDescuentoIf
@@ -40,20 +40,20 @@
 
   function estadoSocio($estado)
   {
-    return ($estado) ? "activo" : "inactivo";
+    return $estado ? "Activo" : "Inactivo";
   }
 
   // Crearemos una function llamada saludar que coja 2 parametros y devuelva un string con el texto Hola, y el nombre
 
   function saludar($nombre, $saludo = "Hola")
   {
-    return $saludo . " , " . $nombre;
+    return $saludo . ", " . $nombre;
   }
 
   //Llamamos la funcion 2 veces
-  echo saludar("Marc");
+  echo "<p>" . saludar("Marc") . "</p>";
   echo "<hr>";
-  echo saludar("Marc", "Buenos dias");
+  echo "<p>" . saludar("Marc", "Buenos días") . "</p>";
 
 
 

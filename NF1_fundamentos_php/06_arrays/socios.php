@@ -29,7 +29,7 @@
   $activos = 0;       // cuántos socios activos hay
 
   //Mostramos sin bucle la cuota anual de Javier, leyendo directamente la posicion, lo podemos hacer asi porque sabemos la posicion
-  echo "<p> La cuota Anual de " . $socios[2]["nombre"] . " es de : " . $socios[2]["cuota"] . "€</p>";
+  echo "<p> La cuota mensual de " . $socios[2]["nombre"] . " es de " . number_format($socios[2]["cuota"], 2, ",", ".") . "€</p>";
 
   //Que pasa si no sabemos la posicion? Vamos a mostrar todos los socios en una table de HTML con una cabecera th con los campos y tr con los valores, recorriendo el array con un foreach cogiendo los valores del mismo array
   //Creamos la cabecera de la tabla

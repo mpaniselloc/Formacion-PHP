@@ -25,7 +25,7 @@
 
   */
 
-  if ($cuotaPagada == false) {
+  if (!$cuotaPagada) { // $cuotaPagada ya es bool: ! = "no pagada"
     echo "<p> Tienes la cuota pendiente </p>";
   }
 
@@ -42,7 +42,7 @@
 
   // Si convertimos esto mismo en una cadena de if/ else if: Solo aparecera la primera condicion que se cumpla, el resto del bloque no se lee!!!.
 
-  if ($cuotaPagada == false) {
+  if (!$cuotaPagada) { // $cuotaPagada ya es bool: ! = "no pagada"
     echo "<p> Tienes la cuota pendiente </p>";
   } else if ($asistencias == 0) {
     echo "<p> Este mes no has venido, te esperamos! </p>";

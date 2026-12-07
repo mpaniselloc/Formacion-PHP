@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulario</title>
+</head>
+
+<body>
+
+  <!-- action = archivo que recibe los datos · method = cómo viajan (POST: ocultos) -->
+  <form action="procesar.php" method="POST">
+    <!-- <label> asocia el texto con su campo: al pulsar el texto se activa el input -->
+    <p><label>Nombre: <input type="text" name="nombre"></label></p>
+    <p><label>Edad: <input type="number" name="edad"></label></p>
+    <p><button type="submit">Enviar</button></p>
+  </form>
+
+</body>
+
+</html>

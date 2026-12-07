@@ -22,7 +22,8 @@
 
   function normalizarNombre($nombre)
   {
-    return ucfirst(strtolower(trim($nombre)));
+    // mb_convert_case funciona con tildes y ñ ("ÍÑIGO" → "Íñigo"); ucfirst(strtolower()) no
+    return mb_convert_case(trim($nombre), MB_CASE_TITLE);
   }
 
 
@@ -37,7 +38,7 @@
   // Ahora creamos una function emailvalido con un parametro que devuelva true si el email contiene un @ y un .
   function emailValido($email)
   {
-    return (str_contains($email, "@") && str_contains($email, ".") ? true : false);
+    return str_contains($email, "@") && str_contains($email, ".");
   }
 
   // Creamos una funcion para limpiar el numero de telefono con un parametro, que devuelva el telefono sin espacios y que devuelva true si tiene exactamente 9 caracteres
@@ -50,7 +51,7 @@
 
   function telefonoValido($numero)
   {
-    return strlen($numero) === 9 ? true : false;
+    return strlen($numero) === 9;
   }
 
   // Comprobamos con in_array si la clase (normalizarnombre) esta en $clases
@@ -67,9 +68,9 @@
   $emailLimpio = normalizarEmail($email);
   $telefonoLimpio = limpiarTelefono($telefono);
 
-  echo "Nombre: " . $nombreLimpio . "<br>";
-  echo "Email: " . $emailLimpio . (emailValido($emailLimpio) ? " Válido" : " No válido") . "<br>";
-  echo "Teléfono: " . $telefonoLimpio . (telefonoValido($telefonoLimpio) ? " Válido" : " No válido") . "<br>";
+  echo "<p>Nombre: " . $nombreLimpio . "</p>";
+  echo "<p>Email: " . $emailLimpio . (emailValido($emailLimpio) ? " (válido)" : " (no válido)") . "</p>";
+  echo "<p>Teléfono: " . $telefonoLimpio . (telefonoValido($telefonoLimpio) ? " (válido)" : " (no válido)") . "</p>";
 
   ?>
 

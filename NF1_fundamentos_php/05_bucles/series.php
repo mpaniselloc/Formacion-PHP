@@ -17,7 +17,7 @@
   $totalRepeticiones = 0;
 
   while ($serie <= $totalSeries) {
-    echo "<p> Serie " . $serie . " de " . $totalSeries . " completadas</p>";
+    echo "<p> Serie " . $serie . " de " . $totalSeries . " completada</p>";
     $totalRepeticiones += $repeticiones;
     $serie++;
   }
