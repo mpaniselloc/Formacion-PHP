@@ -455,8 +455,8 @@ Una reserva de sesiones para una clase.
 
 > **Nota · ¿Y si separo el formulario en otro archivo con `include`?**
 > Es buena idea y se hace mucho: el formulario va a `includes/form_reserva.php` y en el `else` se hace `include "includes/form_reserva.php";`. Funciona porque **un `include` comparte las variables** del archivo que lo incluye (`$nombre`, `$clase`, `$errores`...), así que el sticky sigue funcionando.
-> - Compensa sobre todo cuando **el mismo formulario se usa en varias páginas** (por ejemplo *crear* y *editar* un socio). Es el primer paso hacia separar **lógica** (PHP arriba) y **vista** (HTML), lo que verás en NF4 con el patrón MVC.
-> - **No** es un formulario multipaso: eso son varios formularios seguidos que recuerdan los datos de un paso a otro, y necesita **sesiones** (NF2).
+> - Compensa sobre todo cuando **el mismo formulario se usa en varias páginas** (por ejemplo *crear* y *editar* un socio). Es el primer paso hacia separar **lógica** (PHP arriba) y **vista** (HTML), algo que verás más adelante con el patrón MVC.
+> - **No** es un formulario multipaso: eso son varios formularios seguidos que recuerdan los datos de un paso a otro, y se ve en la **Parte 11** y usa **sesiones** (Parte 12).
 > - Para aprender, primero todo en un solo archivo (se ve el flujo entero); después, como mejora, se separa el formulario.
 
 > **Conclusiones (ejercicio 2):**
@@ -469,7 +469,7 @@ Una reserva de sesiones para una clase.
 > - a) En la primera visita no hay errores porque es **GET**: el `if (POST)` no se ejecuta, nadie comprueba nada y `$errores` sigue `[]` (el `foreach` da 0 vueltas).
 > - b) Rellenando solo el nombre salen los errores de clase y sesiones; con el `value` sticky el nombre **sigue escrito**; sin él, el campo sale **vacío** (aunque `$nombre` sigue valiendo `"Marc"` en PHP).
 > - c) Sin `htmlspecialchars`, `Marc" style="color:red` **cierra el `value`** y añade un atributo nuevo: el campo muestra *Marc* en **rojo** (Ctrl+U: `value="Marc" style="color:red"`). Con `htmlspecialchars`, las comillas pasan a `&quot;` y el campo muestra el texto completo tal cual.
-> - d) F5 en la confirmación → *"¿Volver a enviar el formulario?"*: F5 **repite la última petición**, que fue un **POST** con los datos. Si se guardara en una base de datos, se crearía **otra reserva repetida**. (Se evita redirigiendo después del POST; lo veremos más adelante.)
+> - d) F5 en la confirmación → *"¿Volver a enviar el formulario?"*: F5 **repite la última petición**, que fue un **POST** con los datos. Si se guardara en una base de datos, se crearía **otra reserva repetida**. (Se evita redirigiendo después del POST; lo veremos en la Parte 13, redirecciones.)
 > - Las variables vacías antes del `if (POST)` son para la **primera visita (GET)**: el `if` no se ejecuta y, sin ellas, el `value` y el `foreach` darían `Warning: Undefined variable`.
 > - `<option value="">` obliga a **elegir**: si no eligen, llega `""` y salta el error. Sin ella, la primera clase real (Yoga) saldría marcada por defecto y nunca sabrías si la eligieron de verdad.
 > - Errores en un array: se muestran **todos a la vez**, **donde quieras** (encima del formulario, no antes del `<!DOCTYPE>`), y `empty($errores)` te dice si todo está bien.
