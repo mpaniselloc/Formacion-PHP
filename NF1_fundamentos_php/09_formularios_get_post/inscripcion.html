@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscripcion</title>
+</head>
+
+<body>
+
+  <!-- method (bien escrito): si el navegador no lo reconoce, usa GET por defecto -->
+  <form action="inscripcion.php" method="POST">
+
+    <label>Nombre: <input type="text" name="nombre"></label>
+    <br>
+
+    <!-- El name va en el <select>; a PHP llega el value, no el texto visible -->
+    <label>Clase:
+      <select name="clase">
+        <option value="yoga">Yoga</option>
+        <option value="pilates">Pilates</option>
+        <option value="spinning">Spinning</option>
+        <option value="crossfit">Crossfit</option>
+      </select>
+    </label>
+    <br>
+
+    <!-- "Turno:" es texto normal. Cada radio va en SU label (un label = un campo) -->
+    <!-- Mismo name para todos (solo se marca uno), distinto value (es lo que llega a PHP) -->
+    Turno:
+    <label><input type="radio" name="turno" value="manana"> Mañana</label>
+    <label><input type="radio" name="turno" value="tarde"> Tarde</label>
+    <label><input type="radio" name="turno" value="noche"> Noche</label>
+    <br>
+
+    <!-- extras[] con corchetes → a PHP llega un ARRAY con los value marcados -->
+    Extras:
+    <label><input type="checkbox" name="extras[]" value="toalla"> Toalla</label>
+    <label><input type="checkbox" name="extras[]" value="taquilla"> Taquilla</label>
+    <label><input type="checkbox" name="extras[]" value="entrenador"> Entrenador personal</label>
+    <br>
+
+    <!-- for="comentarios" busca el elemento con id="comentarios" (no el name) -->
+    <label for="comentarios">Comentarios:</label>
+    <textarea name="comentarios" id="comentarios" rows="3"></textarea>
+    <br>
+
+    <!-- Oculto: se envía sin verse, pero NO es secreto (se ve con Ctrl+U) -->
+    <input type="hidden" name="centro" value="Panigym Centro">
+
+    <!-- Casilla suelta: marcada → llega; no marcada → no llega (en PHP: isset) -->
+    <label><input type="checkbox" name="acepta" value="si"> Acepto las normas del gimnasio</label>
+    <br>
+
+    <button type="submit">Enviar</button>
+
+  </form>
+
+</body>
+
+</html>
