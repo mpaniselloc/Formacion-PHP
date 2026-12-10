@@ -1,2 +1,2 @@
 <?php
-echo password_hash("pesas99", PASSWORD_DEFAULT);
+echo password_hash("fit2027", PASSWORD_DEFAULT);
