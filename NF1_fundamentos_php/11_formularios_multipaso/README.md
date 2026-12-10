@@ -347,3 +347,49 @@ Botones: *← Atrás* y *Siguiente →*
 - ¿Por qué el botón Atrás no valida?
 - ¿Qué diferencia hay entre `$paso` y `$_POST["paso"]`?
 - ¿Qué problemas de este sistema resolverían las sesiones?
+
+### ✅ Conclusiones del ejercicio 2
+
+**Cómo está construido `alta.php`:**
+1. Variables de **todos** los pasos, vacías (`$extras = []`), listas blancas y **`$paso = 1`**.
+2. Dos funciones, **`validarPaso1()`** y **`validarPaso2()`**, que devuelven un **array de errores** (vacío = todo bien). Cada paso se valida en dos momentos (al avanzar y al confirmar), así que se escribe **una sola vez**.
+3. Los extras son **opcionales**: `validarVarias` solo se llama `if (!empty($extras))`.
+4. En POST: `$pasoEnviado = $_POST["paso"]`, `$accion = $_POST["accion"]`, se recoge **todo** y se decide el paso:
+   - desde 1 → valida el 1 → 2 o 1;
+   - desde 2 → Atrás: 1 (sin validar) · Siguiente: valida el 2 → 3 o 2;
+   - desde 3 → Atrás: 2 · Confirmar: valida **todo** (`array_merge`) → vuelve al paso que falla, o **4 (hecho)**.
+5. HTML: `if ($paso === 1): … elseif (2) … elseif (3) … else … endif;`. Cada formulario lleva su `paso` y los datos de **todos los otros pasos** en `hidden`.
+6. *Siguiente* va **antes** que *Atrás* (Enter pulsa el primer botón), y *Atrás* lleva **`formnovalidate`**.
+
+**Lo que salió en los experimentos:**
+| Prueba | Resultado |
+|---|---|
+| Atrás desde el paso 2 y volver a avanzar | El plan y los extras siguen marcados (viajan en los `hidden` del paso 1) |
+| …quitando esos `hidden` del paso 1 | El plan y los meses **se pierden** |
+| Atrás con `20` meses | Deja volver: Atrás no valida |
+| Atrás con `2.5` sin `formnovalidate` | El navegador bloquea el envío: no deja ni volver |
+| Edad oculta cambiada a `5` y Confirmar | Vuelve al **paso 1** con el error junto a la edad |
+| `paso=3` forzado desde el paso 1 | Hace de *Confirmar*: valida todo y lleva al paso 2 con sus errores. Saltarse pasos no sirve |
+| Enter en el paso 2 | Pulsa *Siguiente* (el primero). Con *Atrás* primero, Enter retrocedería |
+
+> 📒 **Apunta:**
+> - Un archivo, varios pasos: `$paso` (qué se **muestra**) ≠ `$_POST["paso"]` (de dónde **viene**).
+> - Cada formulario lleva en `hidden` los datos de **todos los otros pasos**, no solo de los anteriores.
+> - Varios botones: mismo `name`, distinto `value`. **Atrás no valida** (+ `formnovalidate`).
+> - Al confirmar, **valida todo** y lleva al usuario al paso del error. El número de paso también se puede manipular.
+> - Una función por paso que devuelve un **array de errores** + `array_merge` para juntarlos.
+
+---
+
+## 📌 Resumen de la Parte 11
+
+| Concepto | Clave |
+|---|---|
+| HTTP sin memoria | Un formulario solo envía lo que tiene dentro |
+| `type="hidden"` | Lleva datos al paso siguiente. Con comillas y `htmlspecialchars`. **No es secreto** |
+| Arrays en `hidden` | Un `hidden` por elemento con `name="x[]"` (`foreach`) |
+| Revalidar | El último paso valida **todo**: los `hidden` y el número de paso se pueden manipular |
+| Página que solo recibe | Sin `if (POST)`, siempre `?? ""` |
+| Reutilizar código | Archivo **sin HTML** + `require` · `../` sube una carpeta |
+| Un solo archivo | `$paso` + `hidden` `paso` + botones `accion` (Atrás / Siguiente / Confirmar) |
+| Límites | Los datos viajan en cada petición y se pierden al cerrar la pestaña → **sesiones (Parte 12)** |
