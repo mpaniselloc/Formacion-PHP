@@ -198,3 +198,227 @@ Así que una sesión **no es para guardar datos para siempre** (para eso está l
 > - `if (!isset($_SESSION["x"])) { $_SESSION["x"] = ...; }` → guardar algo **solo la primera vez**.
 > - Un dato GET se queda en la URL: si "hace algo", F5 lo repite → redirige después.
 > - `header("Location: ...")` **siempre** con `exit;` detrás.
+
+---
+
+# 12-B · Listas en la sesión y el asistente con sesiones
+
+En la 12-A guardabas **un dato** (un número, una hora). Pero en `$_SESSION` se puede guardar **cualquier cosa que quepa en una variable**: arrays, arrays de arrays… Eso abre la puerta a dos cosas muy típicas:
+
+- una **lista** que se va llenando (un carrito, un registro de entrenamientos…);
+- un **formulario multipaso** donde cada paso guarda sus datos **en el servidor**, sin un solo `hidden`.
+
+## 7. Guardar un array (una lista) en la sesión
+
+Igual que con cualquier array:
+
+```php
+// Crear la lista vacía, solo la primera vez
+if (!isset($_SESSION["entrenos"])) {
+    $_SESSION["entrenos"] = [];
+}
+
+// Añadir un elemento al final (los [] vacíos = "al final")
+$_SESSION["entrenos"][] = "Sentadilla";
+$_SESSION["entrenos"][] = "Press banca";
+
+// Recorrerla
+foreach ($_SESSION["entrenos"] as $e) {
+    echo "<li>" . htmlspecialchars($e) . "</li>";
+}
+
+// ¿Cuántos hay?
+echo count($_SESSION["entrenos"]);
+```
+
+Cada elemento puede ser, a su vez, un **array asociativo** (un "registro" con varios datos):
+
+```php
+$_SESSION["entrenos"][] = [
+    "ejercicio" => "sentadilla",
+    "series"    => 4,
+    "reps"      => 10,
+    "peso"      => 60,
+];
+```
+
+Y para leerlo:
+
+```php
+foreach ($_SESSION["entrenos"] as $e) {
+    echo $e["ejercicio"] . ": " . $e["series"] . " × " . $e["reps"] . " con " . $e["peso"] . " kg";
+}
+```
+
+> 📒 **Apunta:** `$_SESSION["lista"][] = $elemento;` añade al final. Primero, `if (!isset($_SESSION["lista"])) $_SESSION["lista"] = [];`. Cada elemento puede ser un array asociativo con varios datos.
+
+## 8. Borrar un elemento de la lista
+
+Cada elemento tiene un **índice** (0, 1, 2…). Con `foreach` puedes tener **el índice y el elemento** a la vez:
+
+```php
+foreach ($_SESSION["entrenos"] as $i => $e) {
+    // $i = índice (0, 1, 2...), $e = el entreno
+}
+```
+
+Para borrar uno, se envía **su índice** y se hace `unset`:
+
+```php
+$i = $_POST["indice"] ?? "";
+if (isset($_SESSION["entrenos"][$i])) {     // ¿existe ese índice? (podrían manipularlo)
+    unset($_SESSION["entrenos"][$i]);
+}
+```
+
+⚠️ Después de un `unset`, **los índices no se renumeran**: si borras el 1 de `[0, 1, 2]`, quedan `[0, 2]`, y el siguiente que añadas será el **3**. No pasa nada, siempre que borres usando **el índice que te da el `foreach`** (no "la posición en la lista"). Si quieres renumerar: `$_SESSION["entrenos"] = array_values($_SESSION["entrenos"]);`.
+
+Y para **vaciar** la lista entera: `$_SESSION["entrenos"] = [];` (o `unset($_SESSION["entrenos"]);`).
+
+> 📒 **Apunta:** `foreach ($lista as $i => $e)` → índice + elemento. Borrar uno → `unset($lista[$i])` (comprobando antes con `isset` que existe). Vaciar → `$lista = []`.
+
+## 9. Varios botones con acciones distintas
+
+Una página puede tener varios formularios, cada uno con su **acción**:
+
+```html
+<form method="post"> ... <button name="accion" value="anadir">Añadir</button> </form>
+<form method="post"> <button name="accion" value="vaciar">Vaciar lista</button> </form>
+```
+
+```php
+$accion = $_POST["accion"] ?? "";
+if ($accion === "anadir") { ... }
+elseif ($accion === "vaciar") { ... }
+elseif ($accion === "borrar") { ... }
+```
+
+Es lo mismo que el Atrás/Siguiente de la Parte 11.
+
+## 10. ⚠️ F5 después de enviar un formulario
+
+Envía el formulario de añadir y, justo después, pulsa **F5**. El navegador pregunta *"¿Confirmar reenvío del formulario?"*. Si aceptas… **se añade otra vez**. El POST se repite.
+
+Es el mismo problema que el `?reiniciar=1` del ejercicio 1, pero con POST. La solución es el patrón **PRG** (*Post → Redirect → Get*): después de procesar un POST, **redirigir** con `header("Location: ...")`. Lo veremos a fondo en la **Parte 13**. En el ejercicio 2 **vas a ver el problema** (experimento), y lo arreglaremos allí.
+
+## 11. El asistente multipaso, ahora con sesión
+
+Compara con la Parte 11:
+
+| | Con `hidden` (Parte 11) | Con sesión (Parte 12) |
+|---|---|---|
+| ¿Dónde están los datos? | En el formulario: viajan en **cada** envío | En el **servidor** |
+| ¿Qué envía cada formulario? | Sus campos **+ los de todos los otros pasos** | **Solo sus campos** |
+| ¿Se pueden manipular con F12? | Sí → hay que **revalidar todo** al final | **No**: lo que se guardó validado, sigue validado |
+| ¿En qué paso está? | `hidden` `paso` (manipulable) | `$_SESSION["alta"]["paso"]` (no manipulable) |
+| ¿Y si cierra la pestaña? | Lo pierde todo | Sigue ahí mientras dure la sesión |
+
+La idea:
+
+```php
+session_start();
+
+// Todo el alta, agrupado bajo una sola clave (así no choca con otras cosas de la sesión)
+if (!isset($_SESSION["alta"])) {
+    $_SESSION["alta"] = ["paso" => 1, "nombre" => "", "email" => "", ...];
+}
+
+// Al enviar el paso 1 con datos correctos:
+$_SESSION["alta"]["nombre"] = $nombre;     // se guarda YA validado
+$_SESSION["alta"]["email"] = $email;
+$_SESSION["alta"]["paso"] = 2;             // y avanza
+
+// Sticky: los value salen de la sesión
+value="<?= htmlspecialchars($_SESSION["alta"]["nombre"]) ?>"
+
+// Al terminar: se borra el alta (no toda la sesión)
+unset($_SESSION["alta"]);
+```
+
+- **Solo se guarda en la sesión lo que ya está validado.** Si hay errores, no se guarda y se muestra el mismo paso.
+- El paso actual vive en la sesión: el usuario **no puede saltarse pasos** cambiando un `hidden`.
+- Al confirmar, los datos de la sesión **ya están validados** y nadie los ha podido tocar.
+
+> 📒 **Apunta:** multipaso con sesión → cada paso valida **sus** campos y, si están bien, los **guarda en `$_SESSION`** y avanza el paso (también guardado en la sesión). Nada de `hidden`. Al terminar, `unset` de esa parte de la sesión.
+
+## Resumen 12-B
+
+| Quiero… | Código |
+|---|---|
+| Una lista en la sesión | `if (!isset($_SESSION["x"])) $_SESSION["x"] = [];` |
+| Añadir | `$_SESSION["x"][] = $elemento;` |
+| Recorrer con índice | `foreach ($_SESSION["x"] as $i => $e)` |
+| Borrar uno | `if (isset($_SESSION["x"][$i])) unset($_SESSION["x"][$i]);` |
+| Vaciar | `$_SESSION["x"] = [];` |
+| Agrupar datos | `$_SESSION["alta"]["nombre"]` |
+| Terminar un proceso | `unset($_SESSION["alta"]);` |
+
+## ✏️ Ejercicios 12-B
+
+### Ejercicio 2 · `ejercicio2_entrenos/entrenos.php` (registro de entrenamientos)
+
+Un registro de entrenamientos del día, guardado en `$_SESSION["entrenos"]`. Todo en un solo archivo.
+
+1. **Formulario para añadir** (`accion = anadir`):
+
+   | Campo | Reglas |
+   |---|---|
+   | ejercicio (desplegable) desde `$ejercicios = ["sentadilla", "press banca", "peso muerto", "dominadas", "remo"]` | obligatorio · en la lista |
+   | series (`number`) | entero 1–10 |
+   | reps (`number`) | entero 1–50 |
+   | peso (`number`, kg) | entero 0–300 (0 = peso corporal) |
+
+   Con errores junto a cada campo y sticky (si hay errores). Si todo está bien, **se añade a la lista** y el formulario queda **vacío** para el siguiente.
+2. **La lista**, debajo, en una tabla: `#`, Ejercicio, Series × Reps, Peso, y un botón **Borrar** en cada fila (un mini-formulario con `accion = borrar` y el **índice** en un `hidden`).
+   - Si la lista está vacía: *"Todavía no has registrado ningún ejercicio"*.
+3. Debajo de la tabla:
+   - *"Total: 3 ejercicios · Volumen: 4.200 kg"* (volumen = suma de series × reps × peso de cada uno, con `number_format`).
+   - Un botón **Vaciar lista** (`accion = vaciar`).
+4. Validaciones con las funciones de `../../10_validar_datos/validaciones.php`.
+
+**Experimentos:**
+- a) Añade 3 ejercicios. Abre otra pestaña con la misma URL. ¿Está la lista? ¿Y en incógnito?
+- b) Borra el del medio. Con F12, mira los `hidden` de los botones Borrar: ¿qué índices tienen? Añade otro: ¿qué índice le toca?
+- c) Con F12, cambia el índice de un botón Borrar a `99` y púlsalo. ¿Qué pasa? ¿Y si quitas el `isset` antes del `unset`?
+- d) Añade un ejercicio y pulsa **F5**. ¿Qué pregunta el navegador? Acepta. ¿Qué ha pasado con la lista?
+- e) Abre `C:\xampp\tmp\sess_...` con el Bloc de notas. ¿Cómo se guarda una lista de arrays?
+
+**Preguntas:**
+- ¿Por qué hay que comprobar con `isset` que existe la lista antes de añadir? ¿Y que existe el índice antes de borrar?
+- ¿Por qué después de borrar, los índices "saltan" un número?
+- ¿Por qué F5 añade el ejercicio otra vez? ¿Cómo crees que se arregla?
+
+#### ✅ Conclusiones del ejercicio 2
+
+- **Crear la lista solo una vez:** `if (!isset($_SESSION["entrenos"])) $_SESSION["entrenos"] = [];`. Sin el `if`, la lista se vaciaría en cada carga.
+- **Todo llega como texto:** guarda los números con `(int)` (después de validar) para poder calcular y comparar con `===`.
+- **Tras añadir bien, vacía las variables** del formulario; si hay errores, no (sticky).
+- **Un formulario por fila** para Borrar, con el **índice real** `$i` en un `hidden`. En PHP: `isset` + `unset`. Nunca te fíes del `hidden`.
+- **`unset` no renumera** (quedan 0, 2…) y lo siguiente que se añade recibe el índice más alto + 1. `= []` vuelve a empezar desde 0. Para mostrar 1, 2, 3 usa un contador aparte, no `$i + 1`.
+- **Vaciar** = `$_SESSION["entrenos"] = [];`, nunca `session_destroy()` (borraría toda la sesión).
+- **Acumulador** para totales: `$volumen = 0;` + `$volumen += ...` en el `foreach`. Mostrar con `number_format($n, 0, ",", ".")`.
+- **En el archivo de sesión** la lista se guarda serializada: `entrenos|a:2:{i:0;a:4:{s:9:"ejercicio";...;s:6:"series";i:4;...}}`.
+- ⚠️ **F5 tras un POST lo repite** (ejercicio duplicado). Se arregla con PRG en la Parte 13.
+
+### Ejercicio 3 · `ejercicio3_alta_sesion/alta.php` (el asistente de la Parte 11, con sesión)
+
+Rehaz el **ejercicio 2 de la Parte 11** (mismos 3 pasos + confirmación, mismos campos y reglas) **sin ningún `hidden`**:
+
+1. Todo el alta en **`$_SESSION["alta"]`**: los datos y el **paso actual**.
+2. Cada formulario envía **solo sus campos** y la `accion` (Siguiente / Atrás / Confirmar).
+3. Si los campos del paso están bien → se guardan en la sesión y avanza. Si no → errores junto al campo, mismo paso, sticky con lo que acaba de escribir.
+4. Atrás → cambia el paso en la sesión, sin validar.
+5. Sticky (también al volver atrás) leyendo de `$_SESSION["alta"]`.
+6. Al confirmar: mensaje final y **`unset($_SESSION["alta"])`**, para que la siguiente alta empiece de cero.
+7. Un enlace *"Cancelar alta"* (`?cancelar=1`) que borra el alta y redirige.
+
+**Experimentos:**
+- a) Rellena el paso 1, avanza, y **cierra la pestaña**. Ábrela otra vez. ¿En qué paso estás?
+- b) Busca con F12 algún `hidden`. ¿Hay alguno? ¿Cómo sabe PHP en qué paso estás?
+- c) En el paso 1, ¿hay alguna forma de saltar al paso 3 desde el navegador?
+- d) Termina un alta y abre `alta.php` otra vez. ¿Qué sale? ¿Y si quitas el `unset` final?
+
+**Preguntas:**
+- ¿Por qué al confirmar ya no hace falta volver a validar todo?
+- ¿Por qué se agrupa todo en `$_SESSION["alta"]` en vez de `$_SESSION["nombre"]`, `$_SESSION["plan"]`…?
+- ¿Por qué al terminar se hace `unset($_SESSION["alta"])` y no `session_destroy()`?
