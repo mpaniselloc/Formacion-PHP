@@ -10,6 +10,7 @@ Para probar los ejercicios en local: `http://localhost/formacion-php/...`
 | `NF2_poo_mvc_xml` | Clases y objetos, patrón MVC, lectura de XML |
 | `NF3_bases_de_datos` | SQL, PDO, consultas preparadas, CRUD, hash de contraseñas |
 | `NF4_servicios_web` | JSON, servicios REST y SOAP |
+| `actividades_propuestas` | Actividades cortas para practicar cada UF (UF1–UF4), con sus archivos y datos preparados |
 
 Cada NF termina con un proyecto final que junta todo lo aprendido.
 

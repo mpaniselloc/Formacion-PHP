@@ -1,0 +1,5 @@
+[
+    { "nombre": "basico",  "precio": 30, "actividades": ["sala de musculación"] },
+    { "nombre": "premium", "precio": 45, "actividades": ["sala de musculación", "clases dirigidas"] },
+    { "nombre": "total",   "precio": 60, "actividades": ["sala de musculación", "clases dirigidas", "piscina", "nutricionista"] }
+]

@@ -12,6 +12,7 @@ const TITULOS = {
   NF2_poo_mvc_xml: "NF2 · POO, MVC y XML",
   NF3_bases_de_datos: "NF3 · Bases de datos",
   NF4_servicios_web: "NF4 · Servicios web",
+  actividades_propuestas: "Actividades propuestas (UF1–UF4)",
 };
 
 const raiz = path.resolve(__dirname, "..");

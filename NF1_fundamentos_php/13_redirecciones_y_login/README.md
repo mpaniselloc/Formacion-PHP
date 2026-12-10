@@ -7,6 +7,7 @@ En la Parte 12 apareció dos veces el mismo problema:
 Los dos se arreglan **redirigiendo**. En esta parte:
 - **13-A:** redirecciones, el patrón **PRG** (*Post → Redirect → Get*) y los **mensajes flash**.
 - **13-B:** un **login** de verdad: contraseñas cifradas, páginas protegidas y cerrar sesión.
+- **13-C:** lo que pide la práctica y faltaba: **caducidad** de la sesión, **comentarios** de servidor y **mecanismos de autenticación**.
 
 ---
 
@@ -589,6 +590,109 @@ exit;
 
 ---
 
+---
+
+# 13-C · Lo que pide la práctica y faltaba: caducidad, comentarios y mecanismos de autenticación
+
+La práctica de NF1 pide tres cosas que no habíamos visto. Aquí están, con un ejercicio **ya resuelto** en `ejercicio3_caducidad/` para que lo leas, lo pruebes y lo entiendas (usa los mismos socios del ejercicio 2: `ana` / `gym1234`, `pepe` / `pesas99`).
+
+## 11. La sesión caduca a los 30 minutos
+
+"La sesión caducará a los 30 minutos **de haber iniciado sesión**": no importa si el usuario está activo o no; a los 30 minutos del login, fuera.
+
+**La idea:** al hacer login se guarda **el momento** en la sesión, y en cada página privada se mira cuánto tiempo ha pasado.
+
+```php
+// Al hacer login:
+$_SESSION["inicio"] = time();      // time() = segundos desde el 1-1-1970 (p. ej. 1797000000)
+
+// En cada página privada:
+if (time() - $_SESSION["inicio"] > 1800) {     // 30 * 60 = 1800 segundos
+    // cerrar la sesión (como en el logout) y avisar
+    header("Location: login.php?caducada=1");
+    exit;
+}
+```
+
+- `time()` devuelve un **número de segundos**. Restar dos `time()` da los segundos que han pasado entre ellos.
+- Para enseñar la hora de inicio: `date("H:i", $_SESSION["inicio"])` → `17:38`. El segundo parámetro de `date()` es **qué momento** formatear (sin él, usa "ahora").
+
+**¿Y `session.gc_maxlifetime`?** Es la opción de PHP que borra los archivos de sesión **viejos sin usar** (en XAMPP, 1440 s = 24 min). Pero no es fiable para esto: el borrado se hace "de vez en cuando" (por probabilidad), cuenta desde el **último uso** (no desde el login) y no avisa al usuario. Por eso la caducidad se programa **a mano** con `time()`.
+
+Lo he probado con una copia en la que la duración era de 3 segundos: recién entrado → *"caduca en 1 minutos"*; a los 5 segundos → `302` a `login.php?caducada=1` y `Set-Cookie: PHPSESSID=deleted`.
+
+> 📒 **Apunta:** caducidad = al hacer login `$_SESSION["inicio"] = time();` · en cada página privada `if (time() - $_SESSION["inicio"] > 1800)` → cerrar sesión + redirigir. `gc_maxlifetime` no sirve para esto (no es exacto y cuenta desde el último uso).
+
+## 12. Comentarios de servidor y de cliente
+
+La práctica pide marcar con comentarios **qué parte se ejecuta en el servidor** y describir el proceso, y que esos comentarios **no se vean desde el cliente**.
+
+| Comentario | Dónde | ¿Llega al navegador? |
+|---|---|---|
+| `// ...` · `# ...` · `/* ... */` | **Dentro** de `<?php ... ?>` | ❌ **No**: PHP los ignora y no los envía |
+| `<!-- ... -->` | En el HTML | ✅ **Sí**: se ve con **Ctrl+U** (ver código fuente) |
+
+Lo he comprobado: en el HTML que recibe el navegador de `login.php` **no aparece** ninguno de los comentarios `// [SERVIDOR]`, y **sí** aparece el `<!-- [CLIENTE] ... -->`.
+
+Un comentario de servidor dentro del HTML se escribe así:
+
+```php
+<?php /* [SERVIDOR] date() convierte los segundos en una hora. No llega al navegador. */ ?>
+```
+
+⚠️ **Nunca** escribas `?>` dentro de un comentario `//`: PHP lo toma como el **final** del bloque PHP, aunque esté comentado, y lo que sigue sale como texto en la página. Lo he probado: `// uno ?> dos` muestra **dos** en la página. Dentro de `/* */` en cambio no pasa (ahí `?>` se ignora).
+
+**Qué describir en cada página** (lo que pide la práctica):
+- Qué **pide** el navegador (GET al entrar, POST al enviar el formulario).
+- Qué **hace** el servidor (validar, comprobar la sesión, guardar…).
+- Qué **responde** (el HTML de la página, o un `302` a otra página).
+
+En `ejercicio3_caducidad/` todos los archivos empiezan con un bloque `// [SERVIDOR]` que lo explica.
+
+> 📒 **Apunta:** comentarios de servidor = `//` o `/* */` **dentro de PHP** → no se ven nunca. `<!-- -->` = HTML → se ven con Ctrl+U. Jamás `?>` dentro de un comentario `//`.
+
+## 13. Mecanismos de autenticación (teoría)
+
+**Autenticación** = comprobar **quién eres**. (**Autorización** = qué **puedes hacer** una vez dentro: por ejemplo, solo el admin gestiona libros.)
+
+| Mecanismo | Cómo funciona | Dónde se guarda "quién eres" | Ventajas / inconvenientes |
+|---|---|---|---|
+| **Sesiones** (lo que hemos usado) | Tras el login, el servidor guarda los datos en `$_SESSION` y el navegador solo lleva la cookie `PHPSESSID` | **Servidor** (archivo `sess_…`) | ✔ Los datos no se pueden manipular · ✔ fácil en PHP · ✘ ocupa memoria/archivos en el servidor |
+| **Cookies** solas | Se guarda en el navegador una cookie con el usuario (`setcookie("usuario", "ana")`) | **Cliente** | ✔ Duran aunque se cierre el navegador ("recordarme") · ✘ **el usuario las puede cambiar** con F12: nunca guardar ahí quién es sin protegerlo |
+| **Autenticación HTTP** (*Basic* / *Digest*) | El **navegador** muestra su propia ventanita de usuario y contraseña y los envía en una cabecera en **cada** petición. En PHP: `$_SERVER["PHP_AUTH_USER"]` y `$_SERVER["PHP_AUTH_PW"]` | Cliente (se reenvía siempre) | ✔ Muy simple, sin formulario · ✘ Basic va solo codificado en base64 (necesita HTTPS) · ✘ no hay "cerrar sesión" real · ✘ no se puede diseñar la ventana |
+| **Tokens** (por ejemplo **JWT**) | Tras el login, el servidor entrega un token firmado y el cliente lo envía en cada petición (`Authorization: Bearer …`) | Cliente, pero **firmado** (si se cambia, la firma no cuadra) | ✔ Ideal para **APIs** y apps móviles (NF4) · ✘ Más complejo; no se puede "anular" fácilmente antes de que caduque |
+| **OAuth / inicio con Google, GitHub…** | Otro servicio comprueba quién eres y le dice a tu web "es Ana" | El proveedor externo | ✔ El usuario no crea otra contraseña · ✘ Dependes de un tercero |
+
+Y para la **contraseña** en sí, en cualquiera de ellos: guardarla con `password_hash` y comprobarla con `password_verify`, y enviarla siempre por **HTTPS**.
+
+**¿Por qué sesiones en este proyecto?** Porque es una web con formularios (no una API), PHP las trae de serie, los datos de quién eres se quedan en el servidor (no se pueden manipular) y permiten controlar la caducidad y el logout.
+
+> 📒 **Apunta:** autenticación = quién eres · autorización = qué puedes hacer. Mecanismos: **sesiones** (datos en el servidor + cookie con el id), **cookies** (en el cliente, manipulables), **HTTP Basic/Digest** (ventana del navegador, cabecera en cada petición), **tokens/JWT** (firmados, para APIs), **OAuth** (un tercero te identifica).
+
+## ✏️ Ejercicio 3 · `ejercicio3_caducidad/` (resuelto, para estudiar)
+
+Es la zona de socios del ejercicio 2, con lo nuevo de la 13-C y **organizada en funciones** (otra cosa que pide la práctica: *"al menos una función, comentada"*).
+
+| Archivo | Qué hace |
+|---|---|
+| `funciones_sesion.php` | `session_start()`, la constante `DURACION_SESION` y 4 funciones: `iniciarSesionUsuario()`, `comprobarSesion()`, `cerrarSesion()`, `minutosRestantes()` |
+| `login.php` | Formulario y comprobación; avisos `?salir=1` y `?caducada=1` |
+| `zona_socio.php` | `comprobarSesion()` en la primera línea; nombre, **hora de inicio** y minutos restantes |
+| `logout.php` | `cerrarSesion()` y redirigir |
+
+**Lo que tienes que hacer:**
+1. Lee los 4 archivos (sobre todo `funciones_sesion.php`) y pruébalo: `http://localhost/formacion-php/NF1_fundamentos_php/13_redirecciones_y_login/ejercicio3_caducidad/login.php`.
+2. Cambia `DURACION_SESION` a `20` (segundos), entra, espera y recarga la zona de socio. ¿Qué pasa? Después **déjalo en `30 * 60`**.
+3. Abre la zona de socio con **Ctrl+U**. ¿Ves algún comentario `[SERVIDOR]`? ¿Y en `login.php`, el `[CLIENTE]`?
+
+**Preguntas:**
+- ¿Qué devuelve `time()`? ¿Por qué restar dos `time()` da los segundos que han pasado?
+- ¿Por qué `comprobarSesion()` llama a `cerrarSesion()` en vez de solo redirigir?
+- ¿Qué ventaja tiene tener `cerrarSesion()` en una función?
+- ¿Qué diferencia hay entre autenticación y autorización? Nombra tres mecanismos de autenticación.
+
+---
+
 ## 📌 Resumen de la Parte 13
 
 | Tema | Lo esencial |
@@ -600,3 +704,6 @@ exit;
 | Login | `isset($usuarios[$u]) && password_verify(...)` → `session_regenerate_id(true)` → `$_SESSION["usuario"]` → redirigir. Error genérico. |
 | Proteger | `require_once "proteger.php"` en la primera línea; dentro, `!isset` → redirigir + `exit`. |
 | Logout | `$_SESSION = []` + `setcookie(..., time() - 3600, "/")` + `session_destroy()` + redirigir. |
+| Caducidad | Login: `$_SESSION["inicio"] = time();` · páginas: `if (time() - $_SESSION["inicio"] > 1800)` → cerrar + redirigir. |
+| Comentarios | `//` y `/* */` dentro de PHP no llegan al navegador; `<!-- -->` sí (Ctrl+U). Nunca `?>` dentro de `//`. |
+| Autenticación | Sesiones · cookies · HTTP Basic/Digest · tokens (JWT) · OAuth. Autenticación = quién eres; autorización = qué puedes hacer. |

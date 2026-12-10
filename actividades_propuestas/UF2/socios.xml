@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<socios>
+    <socio><nombre>Ana López</nombre><email>ana@fitzone.es</email><plan>premium</plan><cuota>45</cuota></socio>
+    <socio><nombre>Pepe Ruiz</nombre><email>pepe@fitzone.es</email><plan>básico</plan><cuota>30</cuota></socio>
+    <socio><nombre>Lucía Martín</nombre><email>lucia@fitzone.es</email><plan>premium</plan><cuota>45</cuota></socio>
+    <socio><nombre>Carlos Gil</nombre><email>carlos@fitzone.es</email><plan>total</plan><cuota>60</cuota></socio>
+    <socio><nombre>Marta Sanz</nombre><email>marta@fitzone.es</email><plan>básico</plan><cuota>30</cuota></socio>
+    <socio><nombre>Javier Ortiz</nombre><email>javier@fitzone.es</email><plan>total</plan><cuota>60</cuota></socio>
+    <socio><nombre>Elena Ramos</nombre><email>elena@fitzone.es</email><plan>premium</plan><cuota>45</cuota></socio>
+    <socio><nombre>Sergio Vidal</nombre><email>sergio@fitzone.es</email><plan>básico</plan><cuota>30</cuota></socio>
+</socios>
