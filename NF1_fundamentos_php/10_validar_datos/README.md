@@ -216,3 +216,275 @@ Un registro de socio con validación completa. Puedes partir de la estructura de
 > - Dentro de un campo, `elseif` (un error por campo); entre campos, `if` separados (todos los errores a la vez).
 > - `?>` solo cuando viene HTML. Dos instrucciones PHP seguidas pueden ir en el mismo bloque (`<?php else: if (...): ?>`).
 > - El formulario va **fuera** del `if (POST)`: la primera visita siempre es GET.
+
+---
+
+# 10-B · Errores al lado de cada campo y validar con funciones
+
+En la 10-A los errores salían todos juntos en una lista encima del formulario. Funciona, pero el usuario tiene que leer *"La edad debe ser…"* y buscar él dónde está la edad. Lo habitual es poner **cada error al lado de su campo**. Y si tienes varios formularios, repetir los mismos `if` en todos es copiar y pegar: mejor meter las validaciones en **funciones**.
+
+## 7. El array de errores con clave: `$errores["campo"]`
+
+Hasta ahora añadías errores así:
+
+```php
+$errores[] = "La edad es obligatoria";       // clave automática: 0, 1, 2...
+```
+
+Ahora, en vez de dejar que PHP numere, **le pones tú la clave**: el nombre del campo.
+
+```php
+$errores["edad"] = "La edad es obligatoria"; // clave "edad"
+```
+
+Así el array queda:
+
+```php
+[
+    "nombre" => "El nombre es obligatorio",
+    "edad"   => "La edad debe ser un número entre 14 y 99",
+]
+```
+
+Lo que **no cambia**:
+- `empty($errores)` sigue diciendo si hay algún error.
+- `foreach ($errores as $error)` sigue recorriéndolos todos, si quieres la lista.
+
+Lo que **ganas**: puedes preguntar por el error **de un campo concreto**.
+
+> 📒 **Apunta:** `$errores[] = ...` → clave numérica automática. `$errores["edad"] = ...` → clave elegida por ti. Con clave, cada campo tiene como mucho **un** error (si asignas otra vez la misma clave, se sobrescribe).
+
+## 8. Mostrar el error al lado de su campo
+
+Debajo (o al lado) de cada campo:
+
+```php
+<input type="number" id="edad" name="edad" value="<?= htmlspecialchars($edad) ?>">
+<span class="error"><?= htmlspecialchars($errores["edad"] ?? "") ?></span>
+```
+
+¿Por qué `?? ""`? Porque si la edad es correcta, **no existe** la clave `"edad"` en el array, y leer una clave que no existe da un *Warning: Undefined array key*. Con `?? ""` imprime vacío y listo (es el mismo truco que con `$_POST`).
+
+Y con un poco de CSS en el `<head>`:
+
+```html
+<style>
+  .error { color: red; }
+</style>
+```
+
+### Extra: marcar el campo en rojo
+
+`isset($errores["edad"])` es `true` solo si la edad tiene error. Con un ternario añades una clase al `input`:
+
+```php
+<input ... class="<?= isset($errores["edad"]) ? "campo-error" : "" ?>">
+```
+
+```css
+.campo-error { border: 2px solid red; }
+```
+
+> 📒 **Apunta:** error de un campo → `$errores["campo"] ?? ""`. ¿Tiene error ese campo? → `isset($errores["campo"])`.
+
+## 9. Validar varias opciones: checkboxes `name="x[]"`
+
+Con checkboxes que comparten `name="dias[]"` llega un **array** (o nada, si no marcan ninguno):
+
+```php
+$dias = $_POST["dias"] ?? [];      // [] si no marcan ninguno
+```
+
+Ojo: aquí **no** se usa `trim` (es un array, no un texto).
+
+Validar un array es comprobar **dos cosas**:
+
+```php
+$diasValidos = ["lunes", "martes", "miercoles", "jueves", "viernes"];
+
+if (empty($dias)) {
+    $errores["dias"] = "Elige al menos un día";
+} elseif (count($dias) > 3) {
+    $errores["dias"] = "Como máximo 3 días";
+} else {
+    foreach ($dias as $d) {
+        if (!in_array($d, $diasValidos, true)) {
+            $errores["dias"] = "Hay un día que no existe";
+        }
+    }
+}
+```
+
+- `empty($dias)` con un array **sí** es seguro: `[]` está vacío (el problema de `empty` era con el texto `"0"`).
+- `count($dias)` dice cuántos marcó.
+- El `foreach` con `in_array` comprueba que **cada** valor está en la lista blanca (con F12 se puede cambiar el `value` de un checkbox, igual que el de un `select`).
+
+**Sticky** en checkboxes y radios: en vez de `selected` se usa **`checked`**:
+
+```php
+<?php foreach ($diasValidos as $d): ?>
+  <label>
+    <input type="checkbox" name="dias[]" value="<?= htmlspecialchars($d) ?>"
+      <?= in_array($d, $dias, true) ? "checked" : "" ?>>
+    <?= htmlspecialchars(ucfirst($d)) ?>
+  </label>
+<?php endforeach; ?>
+```
+
+- **Checkbox** (puede haber varios marcados) → `in_array($d, $dias, true) ? "checked" : ""`.
+- **Radio** (solo uno) → `$e === $entrenador ? "checked" : ""`, igual que el `selected` del desplegable.
+
+> 📒 **Apunta:** `select` → `selected`. `radio` y `checkbox` → `checked`. Un checkbox `x[]` llega como **array**: `?? []`, sin `trim`, `empty` + `count` + `in_array` para cada valor.
+
+## 10. Validaciones en funciones
+
+En `registro.php` la comprobación de la edad y la de las sesiones eran **casi iguales**: solo cambiaban el rango y el texto. Eso pide a gritos una función:
+
+```php
+function validarEnteroRango(string $valor, int $min, int $max, string $campo): ?string
+{
+    if ($valor === "") {
+        return "$campo es obligatorio";
+    }
+    $rango = ["options" => ["min_range" => $min, "max_range" => $max]];
+    if (filter_var($valor, FILTER_VALIDATE_INT, $rango) === false) {
+        return "$campo debe ser un número entre $min y $max";
+    }
+    return null;   // null = no hay error
+}
+```
+
+**La idea:** la función **devuelve el mensaje de error** si algo falla, o **`null`** si todo está bien.
+
+- `?string` en el tipo de retorno significa *"devuelve un string **o** null"* (el `?` delante del tipo lo hace "anulable").
+- Un `return` **termina la función**: en cuanto encuentra un error, lo devuelve y no sigue mirando. Hace el mismo papel que el `elseif`.
+
+Usarla:
+
+```php
+$error = validarEnteroRango($edad, 14, 99, "La edad");
+if ($error !== null) {
+    $errores["edad"] = $error;
+}
+
+$error = validarEnteroRango($sesiones, 1, 10, "Las sesiones");
+if ($error !== null) {
+    $errores["sesiones"] = $error;
+}
+```
+
+Una función, dos campos. Si mañana cambias el mensaje, lo cambias **en un solo sitio**.
+
+> 📒 **Apunta:** función de validación → recibe el valor (y las reglas) y devuelve **el error o `null`**. `?string` = string o null. Se comprueba con `!== null`.
+
+## 11. Las funciones en su propio archivo: `require_once`
+
+Para usar las mismas funciones en varios formularios, se ponen en un archivo aparte (por ejemplo `validaciones.php`) y se cargan arriba del todo:
+
+```php
+<?php
+require_once "validaciones.php";   // trae las funciones de ese archivo
+```
+
+| | Si el archivo no existe… | ¿Lo carga dos veces? |
+|---|---|---|
+| `include` | Warning, y sigue | Sí |
+| `require` | **Error fatal**, se para | Sí |
+| `require_once` | **Error fatal**, se para | **No** (si ya lo cargó, no repite) |
+
+Para funciones se usa **`require_once`**: si falta el archivo, la página no puede funcionar (mejor parar), y cargar dos veces el mismo archivo de funciones daría *"Cannot redeclare function"*.
+
+> 📒 **Apunta:** funciones en `validaciones.php` + `require_once "validaciones.php";` arriba. `require` = obligatorio (si falta, error fatal). `_once` = solo una vez.
+
+## Resumen 10-B
+
+| Quiero… | Código |
+|---|---|
+| Guardar el error de un campo | `$errores["edad"] = "..."` |
+| Mostrarlo al lado del campo | `<?= htmlspecialchars($errores["edad"] ?? "") ?>` |
+| Saber si un campo tiene error | `isset($errores["edad"])` |
+| Recoger checkboxes `x[]` | `$_POST["x"] ?? []` (sin `trim`) |
+| Sticky en radio / checkbox | `checked` (con `===` o `in_array`) |
+| Validación reutilizable | función que devuelve `?string` (error o `null`) |
+| Cargar las funciones | `require_once "validaciones.php";` |
+
+## ✏️ Ejercicios 10-B
+
+### Ejercicio 2 · `entrenamiento.php` + `validaciones.php`
+
+Reserva de **entrenador personal**. Todo en `entrenamiento.php` (formulario en la misma página), con las funciones de validación en `validaciones.php`.
+
+1. **Campos del formulario:**
+
+   | Campo | Tipo | Reglas |
+   |---|---|---|
+   | nombre | `text` | obligatorio · entre 2 y 40 caracteres |
+   | email | `email` | obligatorio · formato válido |
+   | edad | `number` | obligatoria · entero entre 16 y 80 |
+   | entrenador | **radio**, desde `$entrenadores = ["laura", "sergio", "nuria"]` | obligatorio · en la lista |
+   | dias | **checkbox** `dias[]`, desde `$diasValidos = ["lunes", "martes", "miercoles", "jueves", "viernes"]` | al menos 1 · como máximo 3 · todos en la lista |
+
+2. **`validaciones.php`** con estas funciones (cada una devuelve el error o `null`):
+   - `validarTexto(string $valor, int $min, int $max, string $campo): ?string`
+   - `validarEmail(string $email): ?string`
+   - `validarEnteroRango(string $valor, int $min, int $max, string $campo): ?string`
+   - `validarOpcion(string $valor, array $permitidos, string $campo): ?string`
+   - `validarVarias(array $valores, array $permitidos, int $max, string $campo): ?string`
+3. **Errores al lado de cada campo**, en rojo (`$errores["campo"] ?? ""`), y el campo con error con borde rojo.
+4. Encima del formulario, solo si hay errores: *"Revisa los campos marcados en rojo"*.
+5. **Sticky** en todos los campos (radio y checkboxes con `checked`).
+6. Si todo es correcto:
+   *"Reserva confirmada: Marc (35 años), marc@gym.com — entrenador/a Laura los días lunes, miércoles"* (los días con `implode`) + enlace *"Hacer otra reserva"*.
+
+**Experimentos:**
+- a) No marques ningún día. Después marca 4. ¿Qué error sale en cada caso?
+- b) Con F12, cambia el `value` de un checkbox a `domingo`, márcalo y envía.
+- c) Comenta el `require_once` y recarga. ¿Qué error da? Cámbialo por `include` y vuelve a probar. ¿Qué diferencia hay?
+- d) Escribe `require_once "validaciones.php";` **dos veces** seguidas. ¿Pasa algo? ¿Y si las dos fueran `require`?
+- e) Quita el `?? ""` de uno de los errores y envía el formulario con ese campo **bien**. ¿Qué sale?
+
+**Preguntas:**
+- ¿Qué ventaja tiene `$errores["edad"]` frente a `$errores[]`?
+- ¿Por qué la función devuelve `null` cuando no hay error, y no `""` o `true`?
+- ¿Por qué con un checkbox `x[]` se usa `?? []` y no `?? ""`? ¿Y por qué aquí sí se puede usar `empty`?
+
+### ✅ Conclusiones del ejercicio 2
+
+**Cómo se construye (en orden):**
+1. `validaciones.php`: una función por **tipo de dato**, que devuelve el error (`string`) o `null`. Sin `?>` al final.
+2. `entrenamiento.php`: `require_once "validaciones.php";` → variables (`$dias = []`) → `$errores = []` → listas blancas.
+3. `if (POST)`: recoger (`$dias = $_POST["dias"] ?? []` + `is_array`) → por cada campo: `$error = validarX(...); if ($error !== null) { $errores["campo"] = $error; }`.
+4. HTML: `if (POST && empty($errores)):` confirmación (con `implode`) · `else:` aviso + formulario · `endif;`.
+5. En cada campo: `<span class="error">` con `$errores["campo"] ?? ""` y el borde con `isset($errores["campo"])`.
+6. Sticky: `value` en los textos, `checked` con `===` en el radio y `checked` con `in_array` en los checkboxes.
+
+**Lo que salió en los experimentos:**
+| Prueba | Resultado |
+|---|---|
+| 0 días / 4 días | *"al menos una"* / *"como máximo 3"* |
+| Checkbox con `value="domingo"` (F12) | *"Hay una opción no válida"*: la lista blanca lo frena |
+| Sin `require_once` | En GET no pasa nada; al enviar → *Call to undefined function* |
+| Archivo mal escrito con `require_once` | *Fatal error* al momento, no se ve ni el formulario |
+| Archivo mal escrito con `include` | Solo *Warning*: la página sigue y falla más tarde, al enviar |
+| `require_once` × 2 | Nada: la segunda vez no lo carga |
+| `require` × 2 | *Cannot redeclare validarTexto()* |
+| Sin `?? ""` en un error | *Warning: Undefined array key* cuando ese campo está bien |
+| `dias=lunes` (sin `[]`) por curl | Sin `is_array` → *TypeError*; con `is_array` → error normal |
+
+**Errores típicos que aparecieron:**
+- Llamar a `validarEntero` cuando la función es `validarEnteroRango`: *Call to undefined function*. Al estar dentro del `if (POST)`, en GET no falla: **hay que probar todos los caminos**.
+- Mensajes con `"$campo es obligatorio"` → *"La edad es obligatorio"*. En una función reutilizable, mensaje neutro: *"El campo $campo…"*.
+- `in_array` sin `true` (compara con `==`) y con los parámetros al revés: primero **la aguja**, después **el pajar**.
+- En `validarVarias`, recorrer `$permitidos` en vez de **lo que ha enviado el usuario**.
+- `ucfirst` en el `value`: `"Laura"` ≠ `"laura"` → la lista blanca lo rechaza. `value` tal cual; `ucfirst` solo en el texto visible.
+- `name="dia"` en vez de `name="dias[]"`: no llega a `$_POST["dias"]`, y sin `[]` solo llega el último.
+- `foreach ($entrenadores as $entrenador)`: la variable del bucle machaca la del usuario.
+- Varios radios con el mismo `id`: el `label` siempre marca el primero.
+- `var_dump` en el bloque PHP de arriba: se imprime antes del `<!DOCTYPE>`.
+
+> 📒 **Apunta:**
+> - Una función de validación por **tipo de dato**; los parámetros la adaptan a cada campo. Devuelve **error o `null`** (`?string`).
+> - `$errores["campo"]` → mostrar con `?? ""`, decidir con `isset`.
+> - `require_once` para archivos de funciones: si falta, para en seguida; y nunca lo carga dos veces.
+> - Lo que llega de `$_POST` puede ser lo que el usuario quiera: si esperas un array, `is_array`.
+> - La variable del `foreach` nunca con el mismo nombre que otra que uses.
