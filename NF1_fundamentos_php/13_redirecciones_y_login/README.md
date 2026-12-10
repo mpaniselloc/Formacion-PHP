@@ -295,6 +295,15 @@ password_verify("otra",    $hash);   // false
 
 > 📒 **Apunta:** guardar → `password_hash($pass, PASSWORD_DEFAULT)` · comprobar → `password_verify($escrita, $hashGuardado)`. Nunca guardar ni comparar contraseñas en texto plano. Nunca `==` entre hashes.
 
+⚠️ **Trampa al copiar un hash en el código: usa comillas SIMPLES.** Dentro de comillas dobles, PHP busca variables: en `"$2y$10$TNI5rUyc…"` lee `$TNI5rUycgA600fconhibz` como una variable (que no existe), la cambia por nada y el hash queda roto. Lo he probado:
+
+| Comillas | Resultado | Longitud | `password_verify` |
+|---|---|---|---|
+| `"$2y$10$TNI5…"` (dobles) | `$2y$10.boxS2X…` + *Warning: Undefined variable* | 38 | `false` |
+| `'$2y$10$TNI5…'` (simples) | igual que el original | 60 | `true` |
+
+> 📒 **Apunta:** comillas **dobles** → PHP sustituye las `$variables` · comillas **simples** → el texto va **tal cual**. Para hashes (y cualquier texto con `$`), comillas simples.
+
 ## 7. El login, paso a paso
 
 ```php
@@ -439,3 +448,155 @@ Archivos: `crear_hash.php`, `usuarios.php`, `login.php`, `proteger.php`, `zona_s
 - ¿Por qué el mensaje de error es el mismo si falla el usuario o la contraseña?
 - ¿Para qué sirve `session_regenerate_id(true)` y por qué justo en el login?
 - ¿Por qué en el logout sí se usa `session_destroy()`, y en el alta (Parte 12) no?
+
+### ✅ Conclusiones del ejercicio 2
+
+**Probado** (con `ana` / `gym1234` y `pepe` / `pesas99`):
+
+| Prueba | Resultado |
+|---|---|
+| `zona_socio.php` sin login | `302` → `login.php` |
+| Campos vacíos / contraseña mala / usuario inexistente | *Escribe tu usuario…* / *Usuario o contraseña incorrectos* (el mismo en los dos últimos) |
+| Login correcto | `302` → `zona_socio.php`, con **dos** `Set-Cookie` (el id viejo y el **nuevo** de `session_regenerate_id`) |
+| `login.php` estando conectado | `302` → `zona_socio.php` |
+| Usuario `"><b>x` en el formulario | sale escapado (`&quot;&gt;…`) gracias a `htmlspecialchars` |
+| Logout | `302` → `login.php?salir=1`, `Set-Cookie: PHPSESSID=deleted; expires=…1970`, y el archivo `sess_…` **desaparece** |
+| Zona de socio después del logout (incluso con la cookie vieja) | `302` → `login.php` |
+
+**Lo que salió en los experimentos:**
+- La cookie `PHPSESSID` **cambia** al hacer login, y el archivo del id viejo se borra.
+- **Sin `exit` en `proteger.php`**, el 302 lleva **dentro** la página privada (aquí con *Warnings* de `nombre` y `usuario`): con datos de verdad, se filtrarían.
+- En el archivo de sesión solo hay `usuario|s:3:"ana";nombre|s:10:"Ana López";`: **ninguna contraseña**.
+- Atrás tras el logout puede enseñar una copia guardada; al recargar, al login.
+
+**Errores típicos que aparecieron:**
+- Pegar el hash con **comillas dobles**: PHP lee `$TNI5…` como variable y rompe el hash → **comillas simples**.
+- Copiar el hash de **otra contraseña** (`gym1234` dos veces, `pesas90` en vez de `pesas99`): mirando el hash no se nota; solo `password_verify` lo dice.
+- **`$usuario[$usuario]`** en vez de **`$usuarios[$usuario]`**: la lista (plural) vs. lo escrito (singular).
+- Nombres mal escritos que **no dan error de sintaxis** pero no funcionan: `"REQUEST METHOD"` (sin `_`), `sesion_regenerate_id`, `$SESION` / `$SESSION` (sin `_`), `$_SESSION["usuarios"]`, `zona_socios.php` (404).
+
+> 📒 **Apunta:** superglobales = `$_` + MAYÚSCULAS (`$_POST`, `$_SESSION`, `$_SERVER["REQUEST_METHOD"]`). Funciones de sesión = `session_…` con dos S. Si algo "no hace nada", busca un *Warning* en la página.
+
+### 🧭 El ejercicio 2, explicado paso a paso
+
+**El mapa de la zona de socios:**
+
+```
+login.php  ──(login OK + regenerate_id)──▶  zona_socio.php
+    ▲                                          │ require_once "proteger.php"
+    │                                          │   (sin "pulsera" → login.php)
+    └──── login.php?salir=1 ◀── logout.php ◀───┘  "Cerrar sesión"
+```
+
+**Paso 1 · Los hashes (`crear_hash.php`) y la lista de socios (`usuarios.php`).** `crear_hash.php` es una herramienta para ti: imprime `password_hash("gym1234", PASSWORD_DEFAULT)`. Copias el resultado en `usuarios.php`, **con comillas simples**:
+
+```php
+<?php
+$usuarios = [
+    "ana"  => ["nombre" => "Ana López", "hash" => '$2y$10$YunIe89fb...'],
+    "pepe" => ["nombre" => "Pepe Ruiz", "hash" => '$2y$10$...'],
+];
+```
+
+La clave del array (`"ana"`) es el nombre de usuario: así se busca directamente con `$usuarios[$usuario]`. La contraseña en claro **no aparece**.
+
+**Paso 2 · `login.php` (PHP).**
+
+```php
+<?php
+session_start();
+require_once "usuarios.php";
+
+// Si ya está conectado, no tiene sentido ver el login
+if (isset($_SESSION["usuario"])) {
+    header("Location: zona_socio.php");
+    exit;
+}
+
+$usuario = "";
+$error = "";
+$aviso = isset($_GET["salir"]) ? "Has cerrado la sesión" : "";   // viene del logout
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $usuario  = trim($_POST["usuario"] ?? "");
+    $password = $_POST["password"] ?? "";          // sin trim
+
+    if ($usuario === "" || $password === "") {
+        $error = "Escribe tu usuario y tu contraseña";
+    } elseif (isset($usuarios[$usuario]) && password_verify($password, $usuarios[$usuario]["hash"])) {
+        session_regenerate_id(true);               // id nuevo al entrar
+        $_SESSION["usuario"] = $usuario;           // la "pulsera"
+        $_SESSION["nombre"]  = $usuarios[$usuario]["nombre"];
+        header("Location: zona_socio.php");
+        exit;
+    } else {
+        $error = "Usuario o contraseña incorrectos";   // mismo mensaje para los dos fallos
+    }
+}
+```
+
+- `isset(...) && password_verify(...)`: si el usuario no existe, el `&&` se para y no busca el `["hash"]` de alguien que no existe.
+- El `if` de fuera (POST) evita que, al abrir la página (GET), salga *"Escribe tu usuario…"* sin haber enviado nada.
+
+**Paso 3 · `login.php` (HTML).** Aviso en verde y error en rojo (solo si no están vacíos), y el formulario:
+
+```php
+<form method="post">
+    <label for="usuario">Usuario</label>
+    <input type="text" name="usuario" id="usuario" value="<?= htmlspecialchars($usuario) ?>">  <!-- sticky -->
+    <label for="password">Contraseña</label>
+    <input type="password" name="password" id="password">                                    <!-- SIN value -->
+    <button type="submit">Entrar</button>
+</form>
+```
+
+**Paso 4 · `proteger.php`.** El "monitor que mira la pulsera":
+
+```php
+<?php
+session_start();
+if (!isset($_SESSION["usuario"])) {     // nadie conectado
+    header("Location: login.php");
+    exit;                               // termina el script ENTERO (también la página que lo incluye)
+}
+```
+
+**Paso 5 · `zona_socio.php`.** Primera línea, `require_once "proteger.php";` (y **no** otro `session_start()`, ya lo hace `proteger.php`). Debajo, el HTML con `htmlspecialchars($_SESSION["nombre"])`, `$_SESSION["usuario"]` y el enlace a `logout.php`.
+
+**Paso 6 · `logout.php`.**
+
+```php
+<?php
+session_start();                                      // abrirla para poder destruirla
+$_SESSION = [];                                       // 1. datos
+setcookie(session_name(), "", time() - 3600, "/");    // 2. cookie (fecha pasada = borrar)
+session_destroy();                                    // 3. archivo del servidor
+header("Location: login.php?salir=1");                // 4. al login con aviso (no hay sesión para un flash)
+exit;
+```
+
+**Recorrido completo de un socio:**
+
+| # | Acción | Sesión después | Cookie | Se ve |
+|---|---|---|---|---|
+| 1 | Abre `login.php` | vacía | `PHPSESSID=A` | formulario |
+| 2 | Entra con `ana` / `gym1234` | `usuario=ana`, `nombre=Ana López` | **`PHPSESSID=B`** (nuevo) | zona de socio |
+| 3 | Abre `login.php` otra vez | igual | `B` | redirige a la zona |
+| 4 | Pulsa *Cerrar sesión* | **destruida** (`sess_B` borrado) | **borrada** | login con *Has cerrado la sesión* |
+| 5 | Escribe la URL de la zona | (sesión nueva vacía) | `C` | redirige al login |
+
+> 📒 **Apunta:** login = **verificar** (`isset && password_verify`) → **regenerar** el id → **guardar** la pulsera en `$_SESSION` → **redirigir**. Página privada = `require_once "proteger.php"` lo primero. Logout = datos + cookie + archivo + redirigir.
+
+---
+
+## 📌 Resumen de la Parte 13
+
+| Tema | Lo esencial |
+|---|---|
+| Redirigir | `header("Location: ..."); exit;` → `302` + el navegador hace GET. Antes de cualquier salida. |
+| PRG | Tras un POST que **cambia algo** → redirigir. Con errores, **no**. |
+| Flash | `$_SESSION["flash"]` antes de redirigir · leer + `unset` en la página. |
+| Contraseñas | `password_hash` para guardar · `password_verify` para comprobar · comillas simples. |
+| Login | `isset($usuarios[$u]) && password_verify(...)` → `session_regenerate_id(true)` → `$_SESSION["usuario"]` → redirigir. Error genérico. |
+| Proteger | `require_once "proteger.php"` en la primera línea; dentro, `!isset` → redirigir + `exit`. |
+| Logout | `$_SESSION = []` + `setcookie(..., time() - 3600, "/")` + `session_destroy()` + redirigir. |
