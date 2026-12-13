@@ -194,3 +194,100 @@ Archivo: `ejercicio1_socio_privado/socio.php` (ya creado, vacío).
 1. ¿Qué ventaja tiene que `edad` sea `private` con un `setEdad()`, frente a dejarla `public`?
 2. ¿Por qué no hacemos un `setNombre()`?
 3. ¿Cuándo se ejecuta el constructor? ¿Hay que llamarlo a mano?
+
+### ✅ Conclusiones del ejercicio 1
+- **Un parámetro del constructor no es una propiedad.** Para que el dato se quede en el objeto hay que **declarar** la propiedad (`private string $plan;`) **y asignarla** (`$this->plan = $plan;`). Si falta la asignación, la propiedad queda `uninitialized` y al leerla sale *"Typed property Socio::$plan must not be accessed before initialization"*.
+- **Cada `{` necesita su `}`**: sin la llave que cierra la clase sale *Parse error: Unclosed '{' on line 4*.
+- **En un setter se valida el parámetro (el valor nuevo), no la propiedad (el valor que ya tiene).** Con `if ($this->edad < 14 || …)` se comprobaba la edad antigua: aceptaba 10 y después rechazaba todo.
+- **`private` obliga a pasar por el setter; el setter decide** si el valor es válido.
+- **Los resultados de los experimentos:**
+
+  | Experimento | Resultado |
+  |---|---|
+  | a) `echo $ana->edad;` / `$ana->edad = 50;` | *Cannot access private property Socio::$edad* (las dos) |
+  | b) `new Socio()` | *ArgumentCountError: Too few arguments … at least 2 expected* |
+  | c) `new Socio("Luis", "hola")` / `"30"` | *TypeError … must be of type int, string given* / funciona (convierte `"30"` en 30) |
+  | d) `__constructor` mal escrito | no se ejecuta: el objeto queda con todo `uninitialized` y falla al usarlo |
+
+### 🧭 El ejercicio 1 explicado paso a paso
+
+**Estructura del archivo:**
+```
+<?php
+class Socio {
+├── 1. propiedades private          (nombre, edad, plan)
+├── 2. __construct                  (recibe y asigna los tres datos)
+├── 3. getters                      (getNombre, getEdad, getPlan)
+├── 4. setter                       (setEdad con validación 14–99)
+└── 5. métodos de la Parte 01       (presentarse, esJoven, mejorarPlan)
+}
+6. crear los socios y usarlos       (fuera de la clase)
+```
+
+**Pasos 1 y 2 · Propiedades privadas y constructor**
+```php
+class Socio
+{
+    private string $nombre;
+    private int $edad;
+    private string $plan;
+
+    public function __construct(string $nombre, int $edad, string $plan = "básico")
+    {
+        $this->nombre = $nombre;
+        $this->edad = $edad;
+        $this->plan = $plan;     // ← sin esta línea, el plan se pierde
+    }
+```
+Las propiedades **no llevan valor inicial** (`= ""`) porque el constructor siempre se lo da.
+
+**Paso 3 · Getters: leer desde fuera**
+```php
+    public function getNombre(): string { return $this->nombre; }
+    public function getEdad(): int      { return $this->edad; }
+    public function getPlan(): string   { return $this->plan; }
+```
+
+**Paso 4 · Setter: cambiar solo si es válido**
+```php
+    public function setEdad(int $edad): bool
+    {
+        if ($edad < 14 || $edad > 99) {   // se valida el PARÁMETRO (la edad nueva)
+            return false;                 // no cambia nada
+        }
+        $this->edad = $edad;              // solo llega aquí si es válida
+        return true;
+    }
+```
+- `||`: basta con que falle **un** límite para rechazarla.
+- `return` termina la función, así que no hace falta `else`.
+- **No hay `setNombre` ni `setPlan`**: el nombre es de solo lectura y el plan solo cambia con `mejorarPlan()`.
+
+**Paso 5 · Los métodos de la Parte 01**: `presentarse()`, `esJoven()` y `mejorarPlan()`, sin cambios. Dentro de la clase usan `$this->edad` directamente: lo privado **sí se ve desde dentro**.
+
+**Paso 6 · Usar la clase**
+```php
+$ana = new Socio("Ana", 18);                 // plan por defecto
+$pepe = new Socio("Pepe", 65, "premium");
+
+echo "<p>" . $ana->presentarse() . "</p>";
+echo "<p>Edad de Ana: " . $ana->getEdad() . "</p>";
+
+if ($ana->setEdad(10)) {                     // cambia (o no) Y comprueba a la vez
+    echo "<p>Edad cambiada</p>";
+} else {
+    echo "<p>No se ha podido cambiar la edad</p>";
+}
+echo "<p>Edad de Ana: " . $ana->getEdad() . "</p>";
+```
+
+**Las pruebas de `setEdad()`** (Ana empieza con 18):
+
+| Llamada | Devuelve | Edad después |
+|---|---|---|
+| `setEdad(10)` | `false` | 18 |
+| `setEdad(13)` | `false` | 18 |
+| `setEdad(14)` | `true` | 14 (el límite entra) |
+| `setEdad(19)` | `true` | 19 |
+| `setEdad(99)` | `true` | 99 (el límite entra) |
+| `setEdad(100)` | `false` | 99 |
