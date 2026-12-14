@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<productos>
+    <producto id="1">
+        <nombre>Proteína de vainilla 1 kg</nombre>
+        <categoria>Nutrición</categoria>
+        <precio>29.90</precio>
+        <promocion>si</promocion>
+    </producto>
+    <producto id="2">
+        <nombre>Toalla de microfibra</nombre>
+        <categoria>Accesorios</categoria>
+        <precio>9.50</precio>
+        <promocion>no</promocion>
+    </producto>
+    <producto id="3">
+        <nombre>Guantes de entrenamiento</nombre>
+        <categoria>Accesorios</categoria>
+        <precio>14.00</precio>
+        <promocion>si</promocion>
+    </producto>
+    <producto id="4">
+        <nombre>Barritas energéticas (pack 12)</nombre>
+        <categoria>Nutrición</categoria>
+        <precio>18.00</precio>
+        <promocion>no</promocion>
+    </producto>
+    <producto id="5">
+        <nombre>Esterilla de yoga</nombre>
+        <categoria>Material</categoria>
+        <precio>24.90</precio>
+        <promocion>no</promocion>
+    </producto>
+    <producto id="6">
+        <nombre>Comba de velocidad</nombre>
+        <categoria>Material</categoria>
+        <precio>11.00</precio>
+        <promocion>si</promocion>
+    </producto>
+    <producto id="7">
+        <nombre>Botella térmica 750 ml</nombre>
+        <categoria>Accesorios</categoria>
+        <precio>16.50</precio>
+        <promocion>no</promocion>
+    </producto>
+    <producto id="8">
+        <nombre>Creatina 300 g</nombre>
+        <categoria>Nutrición</categoria>
+        <precio>21.00</precio>
+        <promocion>no</promocion>
+    </producto>
+</productos>
