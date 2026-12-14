@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<productos>
+    <producto id="1">
+        <nombre>Proteína whey vainilla 1 kg</nombre>
+        <marca>FitZone Nutrition</marca>
+        <categoria>Nutrición</categoria>
+        <precio>29.90</precio>
+        <promocion>si</promocion>
+        <imagen>producto_1.svg</imagen>
+    </producto>
+    <producto id="2">
+        <nombre>Creatina monohidrato 300 g</nombre>
+        <marca>FitZone Nutrition</marca>
+        <categoria>Nutrición</categoria>
+        <precio>21.00</precio>
+        <promocion>no</promocion>
+        <imagen>producto_2.svg</imagen>
+    </producto>
+    <producto id="3">
+        <nombre>Barritas energéticas (pack 12)</nombre>
+        <marca>PowerBar</marca>
+        <categoria>Nutrición</categoria>
+        <precio>18.00</precio>
+        <promocion>no</promocion>
+        <imagen>producto_3.svg</imagen>
+    </producto>
+    <producto id="4">
+        <nombre>Guantes de entrenamiento</nombre>
+        <marca>Grip Pro</marca>
+        <categoria>Accesorios</categoria>
+        <precio>14.00</precio>
+        <promocion>si</promocion>
+        <imagen>producto_4.svg</imagen>
+    </producto>
+    <producto id="5">
+        <nombre>Toalla de microfibra</nombre>
+        <marca>FitZone</marca>
+        <categoria>Accesorios</categoria>
+        <precio>9.50</precio>
+        <promocion>no</promocion>
+        <imagen>producto_5.svg</imagen>
+    </producto>
+    <producto id="6">
+        <nombre>Botella térmica 750 ml</nombre>
+        <marca>HydroFit</marca>
+        <categoria>Accesorios</categoria>
+        <precio>16.50</precio>
+        <promocion>no</promocion>
+        <imagen>producto_6.svg</imagen>
+    </producto>
+    <producto id="7">
+        <nombre>Cinturón de lastre</nombre>
+        <marca>Grip Pro</marca>
+        <categoria>Accesorios</categoria>
+        <precio>34.90</precio>
+        <promocion>si</promocion>
+        <imagen>producto_7.svg</imagen>
+    </producto>
+    <producto id="8">
+        <nombre>Esterilla de yoga</nombre>
+        <marca>ZenMat</marca>
+        <categoria>Material</categoria>
+        <precio>24.90</precio>
+        <promocion>no</promocion>
+        <imagen>producto_8.svg</imagen>
+    </producto>
+    <producto id="9">
+        <nombre>Comba de velocidad</nombre>
+        <marca>SpeedRope</marca>
+        <categoria>Material</categoria>
+        <precio>11.00</precio>
+        <promocion>si</promocion>
+        <imagen>producto_9.svg</imagen>
+    </producto>
+    <producto id="10">
+        <nombre>Bandas elásticas (set 5)</nombre>
+        <marca>FlexBand</marca>
+        <categoria>Material</categoria>
+        <precio>19.90</precio>
+        <promocion>no</promocion>
+        <imagen>producto_10.svg</imagen>
+    </producto>
+    <producto id="11">
+        <nombre>Mancuernas ajustables 10 kg</nombre>
+        <marca>IronHome</marca>
+        <categoria>Material</categoria>
+        <precio>59.00</precio>
+        <promocion>no</promocion>
+        <imagen>producto_11.svg</imagen>
+    </producto>
+    <producto id="12">
+        <nombre>Rodillo de espuma</nombre>
+        <marca>ZenMat</marca>
+        <categoria>Material</categoria>
+        <precio>22.50</precio>
+        <promocion>si</promocion>
+        <imagen>producto_12.svg</imagen>
+    </producto>
+</productos>
