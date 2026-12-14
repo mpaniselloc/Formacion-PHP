@@ -242,6 +242,8 @@ if ((string) $producto->promocion === "si") {
 
 La misma tienda, ahora con el patrón MVC de la Parte 04. A partir de aquí, **los ejercicios usan MVC**.
 
+El modelo **devuelve los productos tal como los da SimpleXML** (la "forma A", la que se usa en clase): no hace falta una clase `Producto`, porque `simplexml_load_file` **ya convierte el XML en objetos**.
+
 Carpeta: `ejercicio2_tienda_mvc/`. El archivo de datos **`modelo/productos.xml`** ya está hecho; los demás archivos están creados, vacíos:
 
 ```
@@ -249,33 +251,152 @@ ejercicio2_tienda_mvc/
 ├── index.php                           ← router
 ├── modelo/
 │   ├── productos.xml                   ← los datos (ya hecho)
-│   ├── Producto.php                    ← la clase de un producto
-│   └── ProductoModelo.php              ← lee el XML y crea los objetos
+│   └── ProductoModelo.php              ← lee el XML y devuelve los productos
 ├── controlador/
 │   └── ProductoControlador.php
 └── vista/
     └── listaProductos.php
 ```
 
-1. **`modelo/Producto.php`**: la clase `Producto` con propiedades privadas `id` (int), `nombre`, `categoria` (string), `precio` (float) y `promocion` (bool), constructor y getters (`estaEnPromocion(): bool` para la promoción). Además:
-   - `precioFinal(): float` → el precio con el 30 % de descuento si está en promoción (precio × 0,70), o el precio normal si no.
-2. **`modelo/ProductoModelo.php`**: la clase `ProductoModelo`:
-   - en el constructor, carga `productos.xml` con `simplexml_load_file(__DIR__ . "/productos.xml")` y crea **un objeto `Producto` por cada `<producto>`**, convirtiendo cada dato con `(int)`, `(string)`, `(float)`. La promoción es `true` si el texto es `"si"`;
-   - si el XML no se puede cargar, el array de productos se queda **vacío**;
-   - `obtenerTodos(): array`;
-   - `obtenerEnPromocion(): array`.
-3. **`controlador/ProductoControlador.php`**: `listar()` y `promociones()`, que cargan **la misma vista**.
-4. **`vista/listaProductos.php`**:
+1. **`modelo/ProductoModelo.php`**: la clase `ProductoModelo`:
+   - una propiedad privada `$xmlFile` con la ruta del XML: `__DIR__ . "/productos.xml"`;
+   - `obtenerTodos(): array` → carga el XML con `simplexml_load_file` y devuelve un **array con todos los `<producto>`**. Si el archivo no existe o no se puede cargar, devuelve un array **vacío**;
+   - `obtenerEnPromocion(): array` → solo los productos con la promoción `"si"` (con `(string)`).
+2. **`controlador/ProductoControlador.php`**: `listar()` y `promociones()`, que cargan **la misma vista** con `$productos` y `$titulo`.
+3. **`vista/listaProductos.php`**:
    - un menú: *Todos* (`index.php?accion=listar`) y *En promoción* (`?accion=promociones`);
    - una **tabla** con id, nombre, categoría y precio (con `number_format`, 2 decimales y `€`);
-   - una columna **Promoción**: si tiene, **"-30%"** y el precio final; si no, vacía;
+   - una columna **Promoción**: si tiene, **"-30%"** y el precio rebajado; si no, *"Sin oferta"*;
    - si no hay productos, el mensaje *"No hay productos"* en vez de la tabla;
    - debajo: *"Total: N productos"*.
-5. **`index.php`**: el router con las dos acciones (por defecto, `listar`).
-6. Cada clase con su comentario `[MODELO]` / `[CONTROLADOR]` / `[VISTA]` / `[ENTRADA]`.
+4. **`index.php`**: el router con las dos acciones (por defecto, `listar`).
+5. Cada archivo con su comentario `[MODELO]` / `[CONTROLADOR]` / `[VISTA]` / `[ENTRADA]`.
 
 **Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/05_leer_xml/ejercicio2_tienda_mvc/`
 
+> 💡 **Otra forma (B), por si te la preguntan:** el modelo podría convertir cada `<producto>` en un objeto de una clase propia `Producto` (`new Producto((int) $p["id"], (string) $p->nombre, …)`), con métodos como `estaEnPromocion()` o `precioFinal()`. Así la vista no necesita ningún `(string)` ni cálculo, y no sabe que los datos vienen de un XML. Es más código; en clase se usa la forma A.
+
 **Preguntas:**
-1. ¿Por qué `promocion` es `bool` en la clase, si en el XML es el texto `"si"`/`"no"`?
-2. Compara los dos ejercicios: ¿qué archivo del ejercicio 2 tendrías que cambiar si los productos pasaran a estar en una base de datos?
+1. ¿Qué parte del código del ejercicio 1 ha ido al modelo y cuál a la vista?
+2. ¿Qué archivo tendrías que cambiar si los productos pasaran a estar en una base de datos? ¿Y con la forma B?
+
+### ✅ Conclusiones del ejercicio 2
+- **La forma A es suficiente**: `simplexml_load_file` ya da objetos, así que el modelo puede **devolverlos tal cual** sin una clase `Producto`. Lo importante del MVC es que **el modelo da los datos y la vista los pinta**: aunque el método se llame `mostrarProductos`, **devuelve** (`return`), no hace `echo`.
+- **La ruta del XML con `__DIR__`**: con `'productos.xml'` el modelo solo funcionaba ejecutado desde `modelo/`; entrando por `index.php` salía *"Error al cargar los productos"*.
+- **`foreach` sobre la raíz recorre sus hijos** y `count()` de la raíz los cuenta: por eso la vista trata igual la raíz del XML (todos) y el array de promociones.
+- **`mostrarPromocion()` reutiliza `$this->mostrarProductos()`**: el XML se carga en un solo sitio.
+- **Cada archivo carga lo que usa**: el controlador hace `new ProductoModelo`, así que necesita su `require_once` (sin él: *Class "ProductoModelo" not found*).
+- **Los nombres tienen que coincidir exactamente**: `class ProductoControlado` (sin la *r*) → *Class "ProductoControlador" not found*; `listadoProductos.php` en vez de `listaProductos.php` → *Failed opening required* (el mismo error que en la Parte 04).
+- **En la vista, sintaxis alternativa**: `if : else : endif;` y `foreach : endforeach;` con `<?= … ?>`.
+- **Con la forma A, la vista depende del formato del XML** (`["id"]`, `->nombre`, `=== "si"`): si los datos vinieran de una base de datos, cambiarían el modelo **y** la vista. Con la forma B, solo el modelo.
+
+### 🧭 El ejercicio 2 explicado paso a paso
+
+**Paso 1 · `modelo/ProductoModelo.php`**
+```php
+<?php
+// [MODELO] ProductoModelo — lee productos.xml y devuelve los productos. No muestra nada.
+class ProductoModelo
+{
+    private $xmlFile = __DIR__ . '/productos.xml';      // ruta que funciona desde cualquier sitio
+
+    public function mostrarProductos()
+    {
+        if (file_exists($this->xmlFile)) {
+            $productos = simplexml_load_file($this->xmlFile);
+            return $productos;                          // la raíz <productos>
+        } else {
+            exit('Error al cargar los productos');
+        }
+    }
+
+    public function mostrarPromocion()
+    {
+        $promociones = [];
+        foreach ($this->mostrarProductos() as $producto) {   // reutiliza el otro método
+            if ((string) $producto->promocion === "si") {
+                $promociones[] = $producto;
+            }
+        }
+        return $promociones;
+    }
+}
+```
+
+**Paso 2 · `controlador/ProductoControlador.php`**
+```php
+<?php
+require_once __DIR__ . "/../modelo/ProductoModelo.php";
+
+class ProductoControlador
+{
+    private ProductoModelo $modelo;
+
+    public function __construct()
+    {
+        $this->modelo = new ProductoModelo;
+    }
+
+    public function listar()
+    {
+        $titulo = "Todos los productos";
+        $productos = $this->modelo->mostrarProductos();
+        require __DIR__ . "/../vista/listaProductos.php";
+    }
+
+    public function promociones()
+    {
+        $titulo = "Productos en promoción";
+        $productos = $this->modelo->mostrarPromocion();
+        require __DIR__ . "/../vista/listaProductos.php";
+    }
+}
+```
+
+**Paso 3 · `vista/listaProductos.php`** (lo importante)
+```php
+<h1><?= $titulo ?></h1>
+<?php if (count($productos) === 0) : ?>
+  <p>No hay productos</p>
+<?php else : ?>
+  <table border="1">
+    <tr><th>Id</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Promoción</th></tr>
+    <?php foreach ($productos as $producto) : ?>
+      <tr>
+        <td><?= $producto["id"] ?></td>
+        <td><?= htmlspecialchars($producto->nombre) ?></td>
+        <td><?= htmlspecialchars($producto->categoria) ?></td>
+        <td><?= number_format((float) $producto->precio, 2, ",", ".") ?> €</td>
+        <?php if ((string) $producto->promocion === "si") : ?>
+          <td>-30 % → <?= number_format((float) $producto->precio * 0.70, 2, ",", ".") ?> €</td>
+        <?php else : ?>
+          <td>Sin oferta</td>
+        <?php endif; ?>
+      </tr>
+    <?php endforeach; ?>
+  </table>
+  <p>Total: <?= count($productos) ?> productos</p>
+<?php endif; ?>
+```
+
+**Paso 4 · `index.php`**
+```php
+<?php
+require_once __DIR__ . "/controlador/ProductoControlador.php";
+$controlador = new ProductoControlador();
+$accion = $_GET["accion"] ?? "listar";
+
+if ($accion === "promociones") {
+    $controlador->promociones();
+} else {
+    $controlador->listar();
+}
+```
+
+**Recorrido de cada URL** (todas probadas, sin avisos):
+
+| URL | Controlador | Modelo | Título | Filas |
+|---|---|---|---|---|
+| `/` o `?accion=listar` | `listar()` | `mostrarProductos()` | Todos los productos | 8 (3 con -30 %) |
+| `?accion=promociones` | `promociones()` | `mostrarPromocion()` | Productos en promoción | 3 |
+| `?accion=hola` | `listar()` (el `else`) | `mostrarProductos()` | Todos los productos | 8 |
