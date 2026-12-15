@@ -31,4 +31,5 @@ include __DIR__ . "/cabecera.php";   // la cabecera común (abre <html> y <body>
 </main>
 
 </body> <?php /* la cabecera abrió <html> y <body>: aquí se cierran */ ?>
+
 </html>
