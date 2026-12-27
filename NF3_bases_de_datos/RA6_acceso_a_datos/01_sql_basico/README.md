@@ -156,7 +156,7 @@ DELETE FROM socios WHERE nick = 'luis';
 
 ## 📝 Ejercicio 1 · La base de datos de FitZone
 
-Carpeta: `ejercicio1_fitzone_sql/`. Escribe las sentencias en **`fitzone.sql`** (está vacío) y ejecútalas en **phpMyAdmin** (pestaña *SQL*, copiando y pegando, o pestaña *Importar* con el archivo).
+Carpeta: `ejercicio1_fitzone_sql/`. Escribe las sentencias en **`fitzone.sql`** y ejecútalas en **phpMyAdmin** (pestaña *SQL*, copiando y pegando, o pestaña *Importar* con el archivo).
 
 Es la base de datos que usará el proyecto final de NF3: dos tablas, **socios** y **pedidos**, como pide la práctica (con la biblioteca: usuarios y pedidos).
 
@@ -195,3 +195,92 @@ Es la base de datos que usará el proyecto final de NF3: dos tablas, **socios** 
 2. ¿Por qué el nick es `UNIQUE` y el nombre no?
 3. ¿Qué pasaría con `DELETE FROM pedidos;` sin `WHERE`?
 4. Si la base de datos "arregla" los datos incorrectos sin dar error (experimentos b y c), ¿quién tiene que comprobarlos?
+
+### ✅ Conclusiones
+
+El ejercicio se resolvió con los nicks `ana18`, `pepe65`, `luis26` y `marta40`, y Luis pasó de 26 a 27 años.
+
+**Errores que salieron al hacerlo:**
+
+| Error | Qué pasa | Cómo se arregla |
+|---|---|---|
+| Una coma después de la última columna del `CREATE TABLE` | `#1064`, error de sintaxis | La última línea no lleva coma |
+| Un texto sin comillas | MariaDB cree que es el nombre de una columna | Los textos, entre comillas simples: `'ana18'` |
+| Buscar a Luis por su nombre: `WHERE nick = 'Luis'` | **No hay error**, pero cambian 0 filas | Usar el nick: `'luis26'` |
+| Escribir mal una columna: `usuaario` | `#1054 - Unknown column` | Copiar el nombre exacto de la columna |
+
+**Experimentos:**
+
+| Prueba | Resultado |
+|---|---|
+| Nick repetido (`ana18`) | Error `#1062 - Duplicate entry`. No se guarda |
+| Edad `'hola'` | Solo un aviso. Se guarda **0** |
+| Nick de más de 10 letras | Solo un aviso. Se guarda **cortado**: `nickdemasi` |
+| Borrar a Marta (id 4) e insertar otro socio | No recibe el 4: los `id` no se reutilizan |
+
+> 📒 **Apunta:** que no salga un error **no significa** que esté bien. Mira siempre **cuántas filas** han cambiado, y valida los datos en PHP antes de guardarlos.
+
+> 📒 **Apunta:** un `INSERT` que falla también gasta un número de `AUTO_INCREMENT`. Los huecos en los `id` son normales.
+
+### 🧭 El ejercicio explicado paso a paso
+
+**Paso 1 · Crear la base de datos y entrar en ella.**
+
+```sql
+CREATE DATABASE fitzone CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
+USE fitzone;
+```
+
+`utf8mb4` admite tildes, eñes y emojis. La segunda parte ordena y compara los textos según las reglas del español. Sin `USE`, las tablas no sabrían a qué base de datos van.
+
+**Paso 2 · Crear las tablas.**
+
+```sql
+CREATE TABLE socios (
+  id int AUTO_INCREMENT PRIMARY KEY,
+  nombre varchar(100) NOT NULL,
+  edad int NOT NULL,
+  nick varchar(10) NOT NULL UNIQUE,
+  password varchar(255) NOT NULL
+);
+```
+
+| Trozo | Qué significa |
+|---|---|
+| `int` | Número entero |
+| `varchar(100)` | Texto de hasta 100 caracteres |
+| `AUTO_INCREMENT` | La base de datos pone el número sola |
+| `PRIMARY KEY` | Identifica la fila: única y nunca nula |
+| `NOT NULL` | Es obligatorio |
+| `UNIQUE` | No se puede repetir |
+
+`password` tiene 255 caracteres porque más adelante guardaremos un hash, que es largo. En `pedidos`, la columna `usuario` guarda el nick del socio: así sabemos de quién es cada pedido.
+
+**Paso 3 · Insertar.** Se escriben los nombres de las columnas y después los valores, en el **mismo orden**. El `id` no se pone. Con comas se insertan varias filas a la vez.
+
+**Paso 4 · Leer.**
+
+```sql
+SELECT nombre, edad FROM socios WHERE edad < 40 ORDER BY edad ASC;
+```
+
+Se lee así: «dame **estas columnas**, de **esta tabla**, solo las filas que **cumplan esto**, en **este orden**». `SELECT COUNT(*)` no devuelve las filas, sino **cuántas** hay.
+
+**Paso 5 · Cambiar y borrar.**
+
+```sql
+UPDATE socios SET edad = 27 WHERE nick = 'luis26';
+DELETE FROM pedidos WHERE usuario = 'luis26';
+SELECT * FROM pedidos;
+```
+
+El `WHERE` busca por una columna que identifica a **una** persona. El último `SELECT` comprueba el resultado.
+
+**El recorrido de los datos:**
+
+| Momento | Socios | Pedidos |
+|---|---|---|
+| Después de `CREATE TABLE` | 0 | 0 |
+| Después de `INSERT` | 4 | 3 |
+| Después de `UPDATE` | 4 (Luis, 27 años) | 3 |
+| Después de `DELETE` | 4 | 2 (los de Ana) |

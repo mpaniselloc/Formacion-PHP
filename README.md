@@ -19,7 +19,7 @@ Cada lección combina **teoría explicada paso a paso**, **ejercicios guiados**,
 - Estructurar el código con **programación orientada a objetos**: clases, encapsulación y herencia.
 - **Separar la lógica de la presentación** con el patrón **Modelo-Vista-Controlador (MVC)**.
 - Leer y generar contenido a partir de **archivos XML**.
-- Trabajar con **bases de datos** de forma segura mediante **PDO** y consultas preparadas.
+- Trabajar con **bases de datos** de forma segura mediante **MySQLi**, **PDO** y consultas preparadas.
 - Proteger las credenciales de los usuarios con **hash de contraseñas**.
 - Crear y consumir **servicios web REST y SOAP** e intercambiar datos en **JSON**.
 
@@ -79,7 +79,7 @@ Persistencia de datos con MySQL/MariaDB.
 | # | Lección | RA |
 |---|---|---|
 | 01 | SQL básico | RA6 |
-| 02 | Conexión con PDO | RA6 |
+| 02 | Conexión desde PHP: MySQLi y PDO | RA6 |
 | 03 | Configuración externa con archivos `.ini` | RA6 |
 | 04 | Consultas preparadas | RA6 |
 | 05 | Operaciones CRUD | RA6 |
