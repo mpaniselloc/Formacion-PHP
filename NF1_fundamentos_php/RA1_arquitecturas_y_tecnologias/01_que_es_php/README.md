@@ -98,7 +98,7 @@ Parse error: syntax error, unexpected token "echo", expecting "," or ";" ... on 
 
 ## ✏️ Ejercicios
 
-Todos en esta carpeta (`01_que_es_php/`). Se abren con `http://localhost/<carpeta-del-proyecto>/NF1_fundamentos_php/01_que_es_php/<archivo>.php`.
+Todos en esta carpeta (`01_que_es_php/`). Se abren con `http://localhost/<carpeta-del-proyecto>/NF1_fundamentos_php/RA1_arquitecturas_y_tecnologias/01_que_es_php/<archivo>.php`.
 
 ### Ejercicio 1 · `hola.php`
 

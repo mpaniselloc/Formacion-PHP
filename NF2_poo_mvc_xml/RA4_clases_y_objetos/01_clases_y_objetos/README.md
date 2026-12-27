@@ -181,7 +181,7 @@ Archivo: `ejercicio1_socio/socio.php` (ya creado, vacío).
    - mejora el plan de Pepe y vuelve a mostrar **su** presentación, y luego la de Ana (¿ha cambiado la de Ana?).
 4. Al final, haz un `var_dump` de `$pepe` dentro de un `<pre>`.
 
-**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/01_clases_y_objetos/ejercicio1_socio/socio.php`
+**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/RA4_clases_y_objetos/01_clases_y_objetos/ejercicio1_socio/socio.php`
 
 **Experimentos** (como comentarios al final del archivo):
 - a) Dentro de `presentarse()`, cambia `$this->nombre` por `$nombre`. ¿Qué pasa?

@@ -158,7 +158,7 @@ Carpeta: `ejercicio1_tienda_xml/`. El archivo de datos **`productos.xml`** ya es
    - si no, la celda vacía.
 4. Debajo de la tabla: *"Total: 8 productos, 3 en promoción"*, contando los dos números **mientras recorres** el XML.
 
-**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/05_leer_xml/ejercicio1_tienda_xml/productos.php`
+**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/RA5_patron_mvc/05_leer_xml/ejercicio1_tienda_xml/productos.php`
 
 **Experimentos** (te los respondo yo en comentarios, como siempre):
 - a) Compara la promoción **sin** `(string)`: `$producto->promocion === "si"`. ¿Cuántos salen en promoción?
@@ -272,7 +272,7 @@ ejercicio2_tienda_mvc/
 4. **`index.php`**: el router con las dos acciones (por defecto, `listar`).
 5. Cada archivo con su comentario `[MODELO]` / `[CONTROLADOR]` / `[VISTA]` / `[ENTRADA]`.
 
-**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/05_leer_xml/ejercicio2_tienda_mvc/`
+**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/RA5_patron_mvc/05_leer_xml/ejercicio2_tienda_mvc/`
 
 > 💡 **Otra forma (B), por si te la preguntan:** el modelo podría convertir cada `<producto>` en un objeto de una clase propia `Producto` (`new Producto((int) $p["id"], (string) $p->nombre, …)`), con métodos como `estaEnPromocion()` o `precioFinal()`. Así la vista no necesita ningún `(string)` ni cálculo, y no sabe que los datos vienen de un XML. Es más código; en clase se usa la forma A.
 

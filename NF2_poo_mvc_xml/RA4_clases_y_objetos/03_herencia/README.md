@@ -201,7 +201,7 @@ Archivo: `ejercicio1_personas/personas.php` (ya creado, vacío).
 5. Con un **`foreach`**, muestra la presentación de cada uno en un `<p>`.
 6. Con otro `foreach` e **`instanceof`**, muestra solo los monitores: *"Clase de spinning con Luis"*.
 
-**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/03_herencia/ejercicio1_personas/personas.php`
+**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/RA4_clases_y_objetos/03_herencia/ejercicio1_personas/personas.php`
 
 **Experimentos** (te los respondo yo en comentarios, como siempre):
 - a) Quita la llamada a `parent::__construct` del constructor de `Monitor`. ¿Qué pasa al presentarse?

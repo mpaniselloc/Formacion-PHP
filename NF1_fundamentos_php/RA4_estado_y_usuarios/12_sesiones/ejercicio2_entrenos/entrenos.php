@@ -4,7 +4,7 @@ session_start();
 
 //incorporem les funcions de validacio
 // Ojo: hay que apuntar al ARCHIVO validaciones.php, no solo a la carpeta
-require_once "../../10_validar_datos/validaciones.php";
+require_once "../../../RA3_estructuras_y_formularios/10_validar_datos/validaciones.php";
 
 // Lista blanca de ejercicios (para el desplegable y para validar)
 $ejercicios = ["sentadilla", "press banca", "peso muerto", "dominadas", "remo"];

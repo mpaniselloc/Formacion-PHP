@@ -233,7 +233,7 @@ Carpeta: `ejercicio1_mvc_socios/` (las carpetas y los archivos ya están creados
 5. **`index.php`**: crea el controlador, lee `$_GET["accion"]` (por defecto `"listar"`) y llama al método que toca.
 6. Cada clase con un **comentario** que explique su papel en el MVC (lo pide la práctica).
 
-**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/04_patron_mvc/ejercicio1_mvc_socios/`
+**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/RA5_patron_mvc/04_patron_mvc/ejercicio1_mvc_socios/`
 
 **Experimentos** (te los respondo yo en comentarios, como siempre):
 - a) En el controlador, cambia `__DIR__ . "/../modelo/SocioModelo.php"` por `"../modelo/SocioModelo.php"`. ¿Qué pasa?

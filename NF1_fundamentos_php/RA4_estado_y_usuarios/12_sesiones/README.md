@@ -436,7 +436,7 @@ Un registro de entrenamientos del día, guardado en `$_SESSION["entrenos"]`. Tod
 3. Debajo de la tabla:
    - *"Total: 3 ejercicios · Volumen: 4.200 kg"* (volumen = suma de series × reps × peso de cada uno, con `number_format`).
    - Un botón **Vaciar lista** (`accion = vaciar`).
-4. Validaciones con las funciones de `../../10_validar_datos/validaciones.php`.
+4. Validaciones con las funciones de `../../../RA3_estructuras_y_formularios/10_validar_datos/validaciones.php`.
 
 **Experimentos:**
 - a) Añade 3 ejercicios. Abre otra pestaña con la misma URL. ¿Está la lista? ¿Y en incógnito?
@@ -480,7 +480,7 @@ Primero se **procesa** (paso 4) y después se **pinta** (paso 5): así la tabla 
 
 ```php
 session_start();
-require_once "../../10_validar_datos/validaciones.php";   // ruta hasta el ARCHIVO, no la carpeta
+require_once "../../../RA3_estructuras_y_formularios/10_validar_datos/validaciones.php";   // ruta hasta el ARCHIVO, no la carpeta
 $ejercicios = ["sentadilla", "press banca", "peso muerto", "dominadas", "remo"];
 
 if (!isset($_SESSION["entrenos"])) {

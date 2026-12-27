@@ -681,7 +681,7 @@ Es la zona de socios del ejercicio 2, con lo nuevo de la 13-C y **organizada en 
 | `logout.php` | `cerrarSesion()` y redirigir |
 
 **Lo que tienes que hacer:**
-1. Lee los 4 archivos (sobre todo `funciones_sesion.php`) y pruébalo: `http://localhost/formacion-php/NF1_fundamentos_php/13_redirecciones_y_login/ejercicio3_caducidad/login.php`.
+1. Lee los 4 archivos (sobre todo `funciones_sesion.php`) y pruébalo: `http://localhost/formacion-php/NF1_fundamentos_php/RA4_estado_y_usuarios/13_redirecciones_y_login/ejercicio3_caducidad/login.php`.
 2. Cambia `DURACION_SESION` a `20` (segundos), entra, espera y recarga la zona de socio. ¿Qué pasa? Después **déjalo en `30 * 60`**.
 3. Abre la zona de socio con **Ctrl+U**. ¿Ves algún comentario `[SERVIDOR]`? ¿Y en `login.php`, el `[CLIENTE]`?
 

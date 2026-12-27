@@ -1,10 +1,10 @@
 <?php
 //Recogemos los datos para mostrarlos, el ?? es para evitar errores en caso de que el usuario no envie ningun dato
-//EN este caso usamos post y en la url no aparece la informacion: http://localhost/formacion-php/NF1_fundamentos_php/09_formularios_get_post/procesar.php
+//EN este caso usamos post y en la url no aparece la informacion: http://localhost/formacion-php/NF1_fundamentos_php/RA3_estructuras_y_formularios/09_formularios_get_post/procesar.php
 $nombre = $_POST["nombre"] ?? "";
 $edad = $_POST["edad"] ?? "";
 
-// La url en caso de ser GET ES: http://localhost/formacion-php/NF1_fundamentos_php/09_formularios_get_post/procesar.php?nombre=marc&edad=123
+// La url en caso de ser GET ES: http://localhost/formacion-php/NF1_fundamentos_php/RA3_estructuras_y_formularios/09_formularios_get_post/procesar.php?nombre=marc&edad=123
 //Es decir, se ve la informacion en la URL
 
 // EXPERIMENTOS!!!!!!

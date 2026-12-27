@@ -86,7 +86,7 @@ Los archivos están creados **vacíos** (menos el icono). El proyecto se hace **
 | 6 | `crear_socio.php`: revalidar, mensaje, icono y enlace | 11 |
 | 7 | Comentarios `[SERVIDOR]`, mecanismos de autenticación y repaso final | 13-C |
 
-Para probarlo: `http://localhost/formacion-php/NF1_fundamentos_php/14_proyecto_final_nf1/gimnasio/`
+Para probarlo: `http://localhost/formacion-php/NF1_fundamentos_php/RA4_estado_y_usuarios/14_proyecto_final_nf1/gimnasio/`
 
 ---
 

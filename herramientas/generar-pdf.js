@@ -1,5 +1,8 @@
 // Junta los README.md de las partes de un NF y genera un PDF con los apuntes.
+// Las partes están dentro de carpetas por RA (NF1_fundamentos_php/RA1_.../01_.../README.md).
+// Si la carpeta no tiene partes, junta sus archivos .md sueltos (repaso/preguntas).
 // Uso (desde la raíz del repo):  node herramientas/generar-pdf.js NF1_fundamentos_php
+//                                node herramientas/generar-pdf.js repaso/preguntas
 // Necesita Node y Microsoft Edge (o Chrome). No usa librerías externas.
 
 const fs = require("fs");
@@ -13,10 +16,13 @@ const TITULOS = {
   NF3_bases_de_datos: "NF3 · Bases de datos",
   NF4_servicios_web: "NF4 · Servicios web",
   actividades_propuestas: "Actividades propuestas (UF1–UF4)",
+  "repaso/preguntas": "Repaso para el examen · Preguntas por RA",
+  "repaso/solucionario": "Repaso para el examen · Solucionario",
 };
 
 const raiz = path.resolve(__dirname, "..");
-const nf = process.argv[2];
+const nf = (process.argv[2] || "").replace(/\\/g, "/").replace(/\/+$/, "");
+const nombre = nf.replace(/\//g, "_"); // para los nombres de archivo
 if (!nf || !fs.existsSync(path.join(raiz, nf))) {
   console.error("Uso: node herramientas/generar-pdf.js <carpeta NF>");
   process.exit(1);
@@ -32,7 +38,8 @@ function inline(text) {
   text = text.replace(/\\\|/g, "|");
   text = text.replace(/(`+)(.+?)\1/g, (_, __, code) => guardar(`<code>${esc(code.trim())}</code>`));
   text = esc(text);
-  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+  // En el PDF solo funcionan los enlaces a páginas web; los relativos se quedan en texto
+  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, url) => (/^https?:/.test(url) ? `<a href="${url}">${t}</a>` : t));
   text = text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   text = text.replace(/(^|[^*\w])\*([^*\s](?:[^*]*?[^*\s])?)\*(?!\w)/g, "$1<em>$2</em>");
   // El emoji 📒 no se imprime en el PDF: lo cambiamos por una etiqueta
@@ -135,23 +142,36 @@ function render(lines) {
 
 // ---------- Juntar las partes ----------
 
-const partes = fs
-  .readdirSync(path.join(raiz, nf), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && fs.existsSync(path.join(raiz, nf, d.name, "README.md")))
-  .map((d) => d.name)
-  .sort();
+// Cada parte: { ruta del .md, carpeta que se enseña en el índice }
+function buscarPartes(carpeta) {
+  const lista = [];
+  for (const d of fs.readdirSync(path.join(raiz, nf, carpeta), { withFileTypes: true })) {
+    if (!d.isDirectory()) continue;
+    const sub = path.posix.join(carpeta, d.name);
+    if (fs.existsSync(path.join(raiz, nf, sub, "README.md"))) lista.push({ md: path.join(raiz, nf, sub, "README.md"), sub });
+    else if (/^RA\d/.test(d.name)) lista.push(...buscarPartes(sub));
+  }
+  return lista;
+}
+
+// Se ordenan por el número de la parte (01, 02…), no por el RA
+let partes = buscarPartes("").sort((a, b) => path.basename(a.sub).localeCompare(path.basename(b.sub)));
+if (!partes.length) {
+  partes = fs.readdirSync(path.join(raiz, nf)).filter((f) => f.endsWith(".md")).sort()
+    .map((f) => ({ md: path.join(raiz, nf, f), sub: f }));
+}
 
 if (!partes.length) {
-  console.error("No hay ningún README.md en " + nf);
+  console.error("No hay ningún archivo .md en " + nf);
   process.exit(1);
 }
 
 const indice = [];
 const cuerpo = partes
-  .map((carpeta) => {
-    const md = fs.readFileSync(path.join(raiz, nf, carpeta, "README.md"), "utf8").replace(/\r/g, "");
-    const titulo = (md.match(/^#\s+(.*)$/m) || [, carpeta])[1];
-    indice.push(`<li>${inline(titulo)} <span class="carpeta">${carpeta}/</span></li>`);
+  .map(({ md: archivo, sub }) => {
+    const md = fs.readFileSync(archivo, "utf8").replace(/\r/g, "");
+    const titulo = (md.match(/^#\s+(.*)$/m) || [, sub])[1];
+    indice.push(`<li>${inline(titulo)} <span class="carpeta">${sub}</span></li>`);
     return `<section>${render(md.split("\n"))}</section>`;
   })
   .join("\n");
@@ -212,9 +232,9 @@ if (!navegador) {
   process.exit(1);
 }
 
-const htmlTemp = path.join(os.tmpdir(), `${nf}_apuntes.html`);
+const htmlTemp = path.join(os.tmpdir(), `${nombre}_apuntes.html`);
 fs.writeFileSync(htmlTemp, pagina, "utf8");
-const pdf = path.join(raiz, nf, `${nf}_apuntes.pdf`);
+const pdf = path.join(raiz, nf, nf.startsWith("repaso/") ? `${nombre}.pdf` : `${nombre}_apuntes.pdf`);
 const perfil = fs.mkdtempSync(path.join(os.tmpdir(), "pdf-perfil-"));
 
 execFileSync(navegador, [

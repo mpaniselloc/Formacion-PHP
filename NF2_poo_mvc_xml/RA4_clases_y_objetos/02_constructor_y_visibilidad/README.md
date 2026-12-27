@@ -182,7 +182,7 @@ Archivo: `ejercicio1_socio_privado/socio.php` (ya creado, vacío).
    - intenta poner a Ana **10 años** con `setEdad`: muestra *"No se ha podido cambiar la edad"* o *"Edad cambiada"* según lo que devuelva, y vuelve a mostrar su edad;
    - lo mismo con **19 años**.
 
-**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/02_constructor_y_visibilidad/ejercicio1_socio_privado/socio.php`
+**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/RA4_clases_y_objetos/02_constructor_y_visibilidad/ejercicio1_socio_privado/socio.php`
 
 **Experimentos** (como comentarios al final del archivo):
 - a) Escribe `echo $ana->edad;`. ¿Qué pasa? ¿Y con `$ana->edad = 50;`?

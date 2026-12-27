@@ -123,7 +123,7 @@ La clase `GimnasioControlador`, que tiene los dos modelos como propiedades priva
 - `session_start()`, el `require_once` del controlador y el objeto `GimnasioControlador`.
 - Según `$_GET["accion"]`: `validar` → `validar()`; `salir` → `salir()`; cualquier otra cosa → `inicio()`.
 
-**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/06_proyecto_final_nf2/gimnasio/`
+**Para probarlo:** `http://localhost/formacion-php/NF2_poo_mvc_xml/RA5_patron_mvc/06_proyecto_final_nf2/gimnasio/`
 
 **Pruebas que tiene que pasar:**
 1. Sin sesión → el formulario de acceso.

@@ -19,7 +19,7 @@
 session_start();
 
 // Las funciones de validación de la Parte 10 (dos ../ porque estamos en una subcarpeta)
-require_once "../../10_validar_datos/validaciones.php";
+require_once "../../../RA3_estructuras_y_formularios/10_validar_datos/validaciones.php";
 
 // Listas blancas
 $planes = ["basico", "premium", "total"];

@@ -97,7 +97,7 @@ No hace falta copiar `validaciones.php`: se puede cargar desde su carpeta con un
 require_once "../10_validar_datos/validaciones.php";
 ```
 
-- `..` = **subir una carpeta** (de `11_formularios_multipaso/` a `NF1_fundamentos_php/`).
+- `..` = **subir una carpeta** (de `11_formularios_multipaso/` a `RA3_estructuras_y_formularios/`).
 - Después se baja a `10_validar_datos/` y se coge el archivo.
 
 > 📒 **Apunta:** `..` en una ruta = la carpeta de arriba. `"../10_validar_datos/validaciones.php"` = sube una carpeta, entra en `10_validar_datos` y coge `validaciones.php`.
